@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>IndianLegalAI — AI-Powered Legal Intelligence for India</title>
+
+    <meta name="description"
+          content="IndianLegalAI helps legal professionals research Indian law, analyze cases, understand judgments and build stronger legal arguments with AI.">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+                         Roboto, Helvetica, Arial, sans-serif;
+            background: #f8fafc;
+            color: #172033;
+            line-height: 1.6;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .container {
+            width: min(1120px, 92%);
+            margin: auto;
+        }
+
+        /* ================= HEADER ================= */
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: rgba(255,255,255,0.94);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid #e8edf3;
+        }
+
+        nav {
+            height: 72px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: -0.8px;
+            color: #14213d;
+        }
+
+        .logo span {
+            color: #c58b2a;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+            font-size: 14px;
+            color: #536071;
+        }
+
+        .nav-links a:hover {
+            color: #14213d;
+        }
+
+        .nav-button {
+            background: #14213d;
+            color: white !important;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        /* ================= HERO ================= */
+
+        .hero {
+            padding: 105px 0 95px;
+            background:
+                radial-gradient(circle at 80% 20%, #e8eef8 0, transparent 30%),
+                linear-gradient(180deg, #ffffff, #f7f9fc);
+        }
+
+        .hero-content {
+            max-width: 850px;
+            margin: auto;
+            text-align: center;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 7px 15px;
+            border: 1px solid #dbe3ef;
+            background: #ffffff;
+            border-radius: 30px;
+            color: #52627a;
+            font-size: 13px;
+            margin-bottom: 24px;
+        }
+
+        .hero h1 {
+            font-size: clamp(42px, 7vw, 76px);
+            line-height: 1.02;
+            letter-spacing: -3px;
+            color: #14213d;
+            margin-bottom: 25px;
+        }
+
+        .hero h1 span {
+            color: #c58b2a;
+        }
+
+        .hero p {
+            max-width: 700px;
+            margin: auto;
+            color: #5b687b;
+            font-size: 19px;
+        }
+
+        .hero-buttons {
+            margin-top: 35px;
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .primary-button,
+        .secondary-button {
+            padding: 14px 25px;
+            border-radius: 9px;
+            font-weight: 700;
+            transition: 0.2s;
+        }
+
+        .primary-button {
+            background: #14213d;
+            color: white;
+        }
+
+        .primary-button:hover {
+            transform: translateY(-2px);
+        }
+
+        .secondary-button {
+            border: 1px solid #d8dee8;
+            background: white;
+            color: #14213d;
+        }
+
+        /* ================= TRUST ================= */
+
+        .trust {
+            padding: 25px 0;
+            border-top: 1px solid #e8edf3;
+            border-bottom: 1px solid #e8edf3;
+            background: white;
+            text-align: center;
+        }
+
+        .trust p {
+            font-size: 13px;
+            color: #778398;
+        }
+
+        /* ================= SECTION ================= */
+
+        section {
+            padding: 90px 0;
+        }
+
+        .section-header {
+            max-width: 700px;
+            margin: 0 auto 50px;
+            text-align: center;
+        }
+
+        .section-header h2 {
+            font-size: 40px;
+            letter-spacing: -1.5px;
+            color: #14213d;
+            margin-bottom: 14px;
+        }
+
+        .section-header p {
+            color: #687588;
+            font-size: 17px;
+        }
+
+        /* ================= FEATURES ================= */
+
+        .features {
+            background: #ffffff;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .feature-card {
+            border: 1px solid #e5eaf1;
+            border-radius: 14px;
+            padding: 30px;
+            background: #ffffff;
+            transition: 0.25s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(20,33,61,0.08);
+        }
+
+        .feature-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 10px;
+            background: #f2eee6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            margin-bottom: 20px;
+        }
+
+        .feature-card h3 {
+            margin-bottom: 10px;
+            color: #14213d;
+            font-size: 19px;
+        }
+
+        .feature-card p {
+            color: #687588;
+            font-size: 14px;
+        }
+
+        /* ================= PROCESS ================= */
+
+        .process {
+            background: #f6f8fb;
+        }
+
+        .process-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .process-card {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .number {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: #14213d;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 18px;
+            font-weight: 700;
+        }
+
+        .process-card h3 {
+            margin-bottom: 8px;
+        }
+
+        .process-card p {
+            font-size: 14px;
+            color: #687588;
+        }
+
+        /* ================= CTA ================= */
+
+        .cta {
+            padding: 95px 0;
+            background: #14213d;
+            color: white;
+            text-align: center;
+        }
+
+        .cta h2 {
+            font-size: clamp(35px, 5vw, 52px);
+            letter-spacing: -1.5px;
+            margin-bottom: 18px;
+        }
+
+        .cta p {
+            color: #cbd3df;
+            max-width: 650px;
+            margin: auto;
+            font-size: 17px;
+        }
+
+        .cta-button {
+            display: inline-block;
+            margin-top: 30px;
+            background: #c58b2a;
+            color: white;
+            padding: 14px 28px;
+            border-radius: 9px;
+            font-weight: 700;
+        }
+
+        /* ================= FOOTER ================= */
+
+        footer {
+            background: #0d172a;
+            color: #b8c2d1;
+            padding: 40px 0;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .footer-logo {
+            color: white;
+            font-weight: 800;
+            font-size: 20px;
+        }
+
+        .footer-logo span {
+            color: #c58b2a;
+        }
+
+        .copyright {
+            font-size: 13px;
+        }
+
+        /* ================= MOBILE ================= */
+
+        @media (max-width: 800px) {
+
+            .nav-links {
+                display: none;
+            }
+
+            .hero {
+                padding: 75px 0;
+            }
+
+            .hero h1 {
+                letter-spacing: -2px;
+            }
+
+            .hero p {
+                font-size: 17px;
+            }
+
+            section {
+                padding: 70px 0;
+            }
+
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .process-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .footer-content {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+
+            .process-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-buttons {
+                flex-direction: column;
+            }
+
+            .primary-button,
+            .secondary-button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- ================= HEADER ================= -->
+
+<header>
+    <div class="container">
+        <nav>
+
+            <div class="logo">
+                IndianLegal<span>AI</span>
+            </div>
+
+            <div class="nav-links">
+                <a href="#features">Features</a>
+                <a href="#how-it-works">How it Works</a>
+                <a href="#about">About</a>
+                <a href="#contact" class="nav-button">Get Early Access</a>
+            </div>
+
+        </nav>
+    </div>
+</header>
+
+
+<!-- ================= HERO ================= -->
+
+<section class="hero">
+
+    <div class="container">
+
+        <div class="hero-content">
+
+            <div class="badge">
+                Built for Indian Law
+            </div>
+
+            <h1>
+                Legal intelligence,
+                <span>reimagined.</span>
+            </h1>
+
+            <p>
+                IndianLegalAI is building an AI-powered platform to help
+                lawyers research Indian law, analyze cases, understand
+                judgments and build stronger legal arguments.
+            </p>
+
+            <div class="hero-buttons">
+
+                <a href="#contact" class="primary-button">
+                    Join the Waitlist
+                </a>
+
+                <a href="#features" class="secondary-button">
+                    Explore Features
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================= TRUST ================= -->
+
+<div class="trust">
+
+    <div class="container">
+
+        <p>
+            Designed for lawyers • Legal professionals • Law firms • Researchers
+        </p>
+
+    </div>
+
+</div>
+
+
+<!-- ================= FEATURES ================= -->
+
+<section class="features" id="features">
+
+    <div class="container">
+
+        <div class="section-header">
+
+            <h2>
+                One platform for legal intelligence
+            </h2>
+
+            <p>
+                Bring legal research, case analysis and document intelligence
+                together in one powerful workspace.
+            </p>
+
+        </div>
+
+
+        <div class="feature-grid">
+
+            <div class="feature-card">
+
+                <div class="feature-icon">⚖️</div>
+
+                <h3>Case Analysis</h3>
+
+                <p>
+                    Analyze case documents and identify facts, legal issues,
+                    arguments and potential areas of concern.
+                </p>
+
+            </div>
+
+
+            <div class="feature-card">
+
+                <div class="feature-icon">🔎</div>
+
+                <h3>Legal Research</h3>
+
+                <p>
+                    Explore Indian judgments, legislation and legal authorities
+                    to accelerate your research.
+                </p>
+
+            </div>
+
+
+            <div class="feature-card">
+
+                <div class="feature-icon">🧠</div>
+
+                <h3>Legal Reasoning</h3>
+
+                <p>
+                    Connect facts, legal provisions and precedents to support
+                    deeper legal analysis.
+                </p>
+
+            </div>
+
+
+            <div class="feature-card">
+
+                <div class="feature-icon">📄</div>
+
+                <h3>Document Intelligence</h3>
+
+                <p>
+                    Upload legal documents and quickly understand their
+                    structure, content and important information.
+                </p>
+
+            </div>
+
+
+            <div class="feature-card">
+
+                <div class="feature-icon">✍️</div>
+
+                <h3>Legal Drafting</h3>
+
+                <p>
+                    Create AI-assisted first drafts for legal notices,
+                    petitions, replies and other documents.
+                </p>
+
+            </div>
+
+
+            <div class="feature-card">
+
+                <div class="feature-icon">💡</div>
+
+                <h3>Case Insights</h3>
+
+                <p>
+                    Surface important observations, potential arguments,
+                    counterarguments and relevant precedents.
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================= HOW IT WORKS ================= -->
+
+<section class="process" id="how-it-works">
+
+    <div class="container">
+
+        <div class="section-header">
+
+            <h2>
+                From documents to insights
+            </h2>
+
+            <p>
+                A simple workflow designed around the way legal professionals
+                work.
+            </p>
+
+        </div>
+
+
+        <div class="process-grid">
+
+            <div class="process-card">
+
+                <div class="number">1</div>
+
+                <h3>Upload</h3>
+
+                <p>
+                    Upload your case documents and legal material.
+                </p>
+
+            </div>
+
+
+            <div class="process-card">
+
+                <div class="number">2</div>
+
+                <h3>Understand</h3>
+
+                <p>
+                    AI identifies important facts, issues and information.
+                </p>
+
+            </div>
+
+
+            <div class="process-card">
+
+                <div class="number">3</div>
+
+                <h3>Research</h3>
+
+                <p>
+                    Discover relevant laws, judgments and precedents.
+                </p>
+
+            </div>
+
+
+            <div class="process-card">
+
+                <div class="number">4</div>
+
+                <h3>Analyze</h3>
+
+                <p>
+                    Build insights, arguments and potential strategies.
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================= ABOUT ================= -->
+
+<section id="about">
+
+    <div class="container">
+
+        <div class="section-header">
+
+            <h2>
+                Built for Indian law
+            </h2>
+
+            <p>
+                IndianLegalAI is being developed with a focus on the
+                Indian legal ecosystem, helping legal professionals spend
+                less time searching and more time thinking.
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================= CTA ================= -->
+
+<section class="cta" id="contact">
+
+    <div class="container">
+
+        <h2>
+            The future of legal research is intelligent.
+        </h2>
+
+        <p>
+            IndianLegalAI is coming soon. Join the early-access list and
+            be among the first to experience the platform.
+        </p>
+
+        <a href="mailto:hello@indianlegalai.com" class="cta-button">
+            Join Early Access
+        </a>
+
+    </div>
+
+</section>
+
+
+<!-- ================= FOOTER ================= -->
+
+<footer>
+
+    <div class="container">
+
+        <div class="footer-content">
+
+            <div>
+
+                <div class="footer-logo">
+                    IndianLegal<span>AI</span>
+                </div>
+
+                <div class="copyright">
+                    AI-Powered Legal Intelligence for India
+                </div>
+
+            </div>
+
+            <div class="copyright">
+                © 2026 IndianLegalAI. All rights reserved.
+            </div>
+
+        </div>
+
+    </div>
+
+</footer>
+
+</body>
+</html>
