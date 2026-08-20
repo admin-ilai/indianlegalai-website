@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black"/>
+<meta name="theme-color" content="#0a0d16"/>
+<title>VaadVichar – AI Legal Demo</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+--bg:#0a0d16;--s:#0f1320;--card:#141928;--card2:#1a2035;--bdr:#1e2d4a;
+--gold:#d4a843;--gold2:#f0c864;--gdim:rgba(212,168,67,.12);--gglow:rgba(212,168,67,.25);
+--red:#f05454;--rdim:rgba(240,84,84,.12);
+--green:#34d399;--grdim:rgba(52,211,153,.12);
+--amber:#fbbf24;--adim:rgba(251,191,36,.12);
+--blue:#60a5fa;--bdim:rgba(96,165,250,.12);
+--purple:#a78bfa;--pdim:rgba(167,139,250,.12);
+--t1:#e8edf5;--t2:#8899bb;--t3:#3d5070;
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--t1);
+font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:14px}
+#splash{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;
+align-items:center;justify-content:center;z-index:9999;gap:16px;transition:opacity .6s}
+#splash.out{opacity:0;pointer-events:none}
+.spl-logo{width:90px;height:90px;border-radius:24px;
+background:linear-gradient(135deg,#d4a843,#a07020);
+display:flex;align-items:center;justify-content:center;font-size:42px;
+box-shadow:0 0 60px var(--gglow);animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 40px var(--gglow)}50%{box-shadow:0 0 80px var(--gglow)}}
+.spl-title{font-family:monospace;font-size:26px;font-weight:700;color:var(--gold);letter-spacing:4px}
+.spl-sub{font-size:11px;color:var(--t3);letter-spacing:3px;text-transform:uppercase}
+.spl-bar{width:160px;height:3px;background:var(--bdr);border-radius:2px;overflow:hidden}
+.spl-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));animation:fillbar 2.2s ease forwards}
+@keyframes fillbar{from{width:0}to{width:100%}}
+.spl-pill{background:var(--rdim);border:1px solid rgba(240,84,84,.3);color:#f05454;
+border-radius:20px;padding:5px 16px;font-size:11px;font-family:monospace;
+animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.5}}
+#app{position:fixed;inset:0;display:none;flex-direction:column;background:var(--bg)}
+.hdr{height:58px;background:rgba(10,13,22,.97);border-bottom:1px solid var(--bdr);
+display:flex;align-items:center;padding:0 16px;gap:12px;flex-shrink:0}
+.hdr-logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#d4a843,#a07020);
+display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0}
+.hdr-ttl{font-family:monospace;font-size:15px;font-weight:700;color:var(--gold);letter-spacing:2px}
+.hdr-sub{font-size:10px;color:var(--t3)}
+.live-pill{background:rgba(240,84,84,.15);border:1px solid rgba(240,84,84,.3);color:#f05454;
+border-radius:20px;padding:3px 10px;font-size:10px;font-family:monospace;font-weight:700;
+animation:blink 2s infinite;margin-left:auto}
+.pages{flex:1;overflow:hidden;position:relative}
+.page{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:none;padding:16px}
+.page::-webkit-scrollbar{display:none}
+.page.on{display:block}
+.bnav{display:flex;background:var(--s);border-top:1px solid var(--bdr);flex-shrink:0}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+padding:10px 4px;gap:3px;border:none;background:none;color:var(--t3);
+font-size:10px;font-family:monospace;cursor:pointer;position:relative;transition:color .2s}
+.nb.on{color:var(--gold)}
+.nb.on::before{content:'';position:absolute;top:0;left:20%;right:20%;height:2px;
+background:var(--gold);border-radius:0 0 2px 2px}
+.nbi{font-size:20px;line-height:1.3}
+.nbadge{position:absolute;top:5px;right:16%;background:#f05454;color:#fff;
+border-radius:10px;padding:0 5px;font-size:9px;font-weight:700;display:none}
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--bdr);border-radius:14px;padding:16px;margin-bottom:12px}
+.card2{background:var(--card2);border:1px solid #263652;border-radius:14px;padding:16px;margin-bottom:12px}
+.sec-t{font-family:monospace;font-size:10px;color:var(--gold);letter-spacing:2px;
+text-transform:uppercase;margin-bottom:12px}
+/* HOME */
+.hero{background:linear-gradient(160deg,var(--card2),var(--s));border:1px solid #263652;
+border-radius:16px;padding:22px 18px;margin-bottom:14px;position:relative;overflow:hidden}
+.hero::before{content:'⚖️';position:absolute;font-size:110px;opacity:.04;right:-10px;top:-10px;line-height:1}
+.hero-badge{display:inline-block;background:var(--gdim);border:1px solid rgba(212,168,67,.2);
+color:var(--gold);border-radius:20px;padding:4px 12px;font-size:11px;font-family:monospace;margin-bottom:12px}
+.hero-h{font-size:21px;font-weight:700;line-height:1.3;margin-bottom:8px}
+.hero-p{font-size:12px;color:var(--t2);line-height:1.7}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--bdr);border-radius:12px;padding:10px 6px;text-align:center}
+.stat-n{font-family:monospace;font-size:18px;font-weight:700;color:var(--gold)}
+.stat-l{font-size:9px;color:var(--t3);margin-top:3px}
+/* CASE CHIPS */
+.cchip{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--bdr);
+border-radius:12px;padding:12px 14px;margin-bottom:8px;cursor:pointer;transition:all .15s}
+.cchip:active{background:var(--card2);border-color:var(--gold);transform:scale(.98)}
+.cchip-i{font-size:22px;flex-shrink:0}
+.cchip-t{flex:1;min-width:0}
+.cchip-tt{font-size:13px;font-weight:600;margin-bottom:2px}
+.cchip-st{font-size:11px;color:var(--t2)}
+.cchip-badge{border-radius:20px;padding:2px 8px;font-size:9px;font-family:monospace;
+font-weight:700;flex-shrink:0;white-space:nowrap}
+/* SCAN */
+.scan-area{border:2px dashed var(--bdr);border-radius:16px;padding:28px 16px;
+text-align:center;margin-bottom:14px;cursor:pointer;transition:all .2s;
+background:rgba(212,168,67,.02)}
+.scan-area.has{border-color:var(--green);border-style:solid;background:rgba(52,211,153,.04)}
+.scan-i{font-size:48px;margin-bottom:10px;opacity:.7}
+.scan-title{font-size:16px;font-weight:700;margin-bottom:6px}
+.scan-sub{font-size:12px;color:var(--t2);line-height:1.7;margin-bottom:14px}
+.upbtn{display:inline-flex;align-items:center;gap:7px;padding:12px 24px;
+border-radius:10px;background:linear-gradient(135deg,#d4a843,#a07020);
+color:#0a0800;font-size:13px;font-weight:700;cursor:pointer;
+box-shadow:0 4px 16px var(--gglow);border:none}
+.fprev{background:var(--card);border:1px solid var(--green);border-radius:12px;
+padding:13px 14px;margin-bottom:12px;display:none;align-items:center;gap:12px}
+.fprev.show{display:flex}
+.fdel{background:var(--rdim);border:1px solid rgba(240,84,84,.3);color:#f05454;
+border-radius:8px;padding:6px 12px;font-size:12px;cursor:pointer;flex-shrink:0}
+/* OCR Steps */
+.ocr-box{background:var(--card);border:1px solid var(--bdr);border-radius:12px;
+padding:16px;margin-bottom:12px;display:none}
+.ocr-box.show{display:block}
+.ocr-row{display:flex;align-items:center;gap:10px;padding:7px 0;
+border-bottom:1px solid var(--bdr);font-size:12px}
+.ocr-row:last-of-type{border:none}
+.ocr-row.done{color:var(--green)}
+.ocr-row.act{color:var(--gold)}
+.ocr-row.wait{color:var(--t3)}
+.obar{height:3px;background:var(--bdr);border-radius:2px;margin-top:12px;overflow:hidden}
+.ofill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));
+border-radius:2px;transition:width .4s ease;width:0}
+.tprev{background:var(--bg);border:1px solid var(--bdr);border-radius:10px;
+padding:12px;margin-bottom:12px;max-height:130px;overflow-y:auto;
+font-size:11px;color:var(--t2);line-height:1.7;font-family:monospace;display:none}
+.tprev.show{display:block}
+.tprev::-webkit-scrollbar{display:none}
+/* BTN */
+.btn-gold{width:100%;padding:15px;border:none;border-radius:12px;
+background:linear-gradient(135deg,#d4a843,#a07020);color:#0a0800;
+font-size:14px;font-weight:800;font-family:monospace;letter-spacing:2px;
+cursor:pointer;box-shadow:0 4px 20px var(--gglow);transition:all .2s;display:none}
+.btn-gold.show{display:block}
+.btn-gold:active{transform:scale(.98)}
+/* RESULTS */
+.rhead{background:linear-gradient(135deg,var(--card2),var(--s));
+border:1px solid #263652;border-radius:14px;padding:16px;margin-bottom:12px}
+.rtitle{font-size:15px;font-weight:700;color:var(--gold);margin-bottom:8px;line-height:1.4}
+.rsumm{font-size:12px;color:var(--t2);line-height:1.7;margin-bottom:10px}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.bdg{padding:4px 10px;border-radius:20px;font-size:10px;font-weight:700;
+font-family:monospace;border:1px solid;letter-spacing:.5px}
+.recbox{background:rgba(212,168,67,.06);border:1px solid rgba(212,168,67,.15);
+border-left:3px solid var(--gold);border-radius:10px;padding:12px 14px;margin-top:10px}
+.reclbl{font-size:9px;color:var(--gold);letter-spacing:2px;font-family:monospace;margin-bottom:5px}
+.rectxt{font-size:12px;color:var(--t2);line-height:1.7;font-style:italic}
+.src-bdg{display:inline-flex;align-items:center;gap:5px;
+background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.25);
+color:var(--green);border-radius:20px;padding:3px 10px;font-size:10px;
+font-family:monospace;margin-bottom:10px}
+/* TABS */
+.tabrow{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;margin-bottom:12px}
+.tabrow::-webkit-scrollbar{display:none}
+.tab{flex-shrink:0;padding:7px 13px;border-radius:20px;border:1px solid var(--bdr);
+background:transparent;color:var(--t2);font-size:11px;font-weight:600;
+cursor:pointer;white-space:nowrap;font-family:monospace;transition:all .15s}
+.tab.on{background:var(--gold);color:#0a0800;border-color:var(--gold)}
+.dopt{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--bdr);border-radius:12px;padding:12px 13px;margin-bottom:8px;cursor:pointer;transition:all .15s}
+.dopt:active{background:var(--card2);border-color:#2dd4bf;transform:scale(.98)}
+.doi{font-size:21px;flex-shrink:0}
+.dtxt{flex:1}
+.dttl{font-size:13px;font-weight:600;margin-bottom:2px;color:var(--t1)}
+.dsub{font-size:11px;color:var(--t2)}
+.darr{color:#2dd4bf;font-size:16px}
+.dview{background:var(--card);border:1px solid rgba(45,212,191,.3);border-radius:14px;overflow:hidden;margin-bottom:10px}
+.dhdr{background:rgba(45,212,191,.1);border-bottom:1px solid rgba(45,212,191,.2);padding:12px 14px;display:flex;justify-content:space-between;align-items:center}
+.dhtitle{font-size:12px;font-weight:700;color:#2dd4bf;font-family:monospace}
+.copybtn{background:var(--card2);border:1px solid #2dd4bf;color:#2dd4bf;border-radius:7px;padding:5px 12px;font-size:11px;cursor:pointer;font-family:monospace;font-weight:600}
+.copybtn:active{background:#2dd4bf;color:#0a0800}
+.dbody{padding:14px;font-size:11.5px;color:var(--t1);line-height:1.95;font-family:Georgia,serif;max-height:440px;overflow-y:auto;white-space:pre-wrap;word-wrap:break-word}
+.dbody::-webkit-scrollbar{width:4px}
+.dbody::-webkit-scrollbar-thumb{background:var(--bdr);border-radius:2px}
+.dfoot{background:rgba(45,212,191,.06);border-top:1px solid rgba(45,212,191,.15);padding:8px 14px;display:flex;justify-content:space-between;font-size:10px;color:#2dd4bf;font-family:monospace}
+.backbtn{display:flex;align-items:center;gap:6px;color:#2dd4bf;font-size:13px;cursor:pointer;margin-bottom:10px;font-family:monospace;padding:7px 0}
+.disc{background:var(--rdim);border:1px solid rgba(240,84,84,.2);border-radius:9px;padding:9px 12px;font-size:11px;color:#fca5a5;line-height:1.6;margin-bottom:10px}
+.toast2{position:fixed;bottom:75px;left:50%;transform:translateX(-50%) translateY(20px);background:#34d399;color:#0a0800;padding:8px 18px;border-radius:20px;font-size:12px;font-weight:700;font-family:monospace;z-index:1000;opacity:0;transition:all .3s;pointer-events:none}
+.toast2.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.tcnt{background:rgba(240,84,84,.2);color:#f05454;border-radius:10px;
+padding:0 5px;font-size:10px;margin-left:3px}
+/* CONTENT CARDS */
+.alcard{border-radius:12px;padding:14px;margin-bottom:10px;
+background:var(--card);border:1px solid var(--bdr);border-left:3px solid}
+.altype{font-size:9px;font-weight:700;letter-spacing:2px;font-family:monospace;margin-bottom:4px}
+.altitle{font-size:14px;font-weight:700;margin-bottom:7px}
+.aldet{font-size:12px;color:var(--t2);line-height:1.7;margin-bottom:9px}
+.alact{background:rgba(255,255,255,.04);border:1px solid var(--bdr);border-radius:8px;
+padding:9px 12px;font-size:12px;line-height:1.6}
+.alactlbl{font-size:9px;color:var(--gold);letter-spacing:1.5px;font-family:monospace;margin-bottom:3px}
+.alcite{font-size:11px;color:var(--t3);font-family:monospace;margin-top:7px}
+.argcard{background:var(--card);border:1px solid var(--bdr);border-radius:12px;
+padding:14px;margin-bottom:10px;border-left:3px solid}
+.argt{font-size:14px;font-weight:700;margin-bottom:7px}
+.argd{font-size:12px;color:var(--t2);line-height:1.7}
+.argc{font-size:11px;color:var(--t3);font-family:monospace;margin-top:7px;
+padding-top:7px;border-top:1px solid var(--bdr)}
+.scard{background:var(--card);border:1px solid var(--bdr);border-radius:12px;padding:13px;margin-bottom:10px}
+.scode{font-family:monospace;font-size:13px;font-weight:700;color:var(--gold);margin-bottom:3px}
+.sname{font-size:14px;font-weight:600;margin-bottom:5px}
+.sdesc{font-size:12px;color:var(--t2);line-height:1.6}
+.bcard{background:var(--card);border:1px solid var(--bdr);border-radius:12px;padding:14px}
+.brow{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.brec{background:rgba(255,255,255,.04);border:1px solid var(--bdr);border-radius:10px;
+padding:11px;margin-bottom:12px}
+.breclbl{font-size:9px;color:var(--gold);letter-spacing:2px;font-family:monospace;margin-bottom:4px}
+.bgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bct{font-size:9px;letter-spacing:2px;font-family:monospace;margin-bottom:7px}
+.bi{display:flex;gap:7px;margin-bottom:6px;font-size:11px;color:var(--t2);line-height:1.5}
+.cwit{font-size:13px;font-weight:700;color:var(--gold);font-family:monospace;margin-bottom:11px}
+.cq{display:flex;gap:8px;background:var(--bg);border:1px solid var(--bdr);
+border-radius:8px;padding:9px 11px;margin-bottom:7px;font-size:12px;color:var(--t2);line-height:1.6}
+.cqn{color:var(--gold);font-weight:700;font-family:monospace;flex-shrink:0}
+.hccard{background:var(--card);border:1px solid var(--bdr);border-left:3px solid var(--purple);
+border-radius:12px;padding:14px;margin-bottom:10px}
+.hcc{font-size:13px;font-weight:700;color:var(--purple);font-family:monospace;margin-bottom:5px}
+.hcr{background:var(--adim);color:var(--amber);border-radius:20px;padding:3px 10px;
+font-size:10px;font-weight:700;font-family:monospace;display:inline-block;margin-bottom:7px}
+.hcgl{font-size:9px;color:var(--t3);letter-spacing:2px;font-family:monospace;margin-bottom:4px}
+.hcg{font-size:12px;color:var(--t2);line-height:1.7;margin-bottom:7px}
+.hct{background:var(--adim);border:1px solid rgba(251,191,36,.2);border-radius:8px;
+padding:7px 11px;font-size:11px;color:var(--amber);font-family:monospace}
+.pcard{display:flex;gap:10px;background:var(--card);border:1px solid var(--bdr);
+border-radius:12px;padding:13px;margin-bottom:10px}
+.pbar{width:3px;border-radius:3px;flex-shrink:0;align-self:stretch}
+.pc{font-size:13px;font-weight:700;margin-bottom:3px}
+.pct{font-size:11px;color:var(--t3);font-family:monospace;margin-bottom:4px}
+.pr{font-size:12px;color:var(--t2);line-height:1.6}
+.strow{display:flex;gap:11px;background:var(--card);border:1px solid var(--bdr);
+border-radius:12px;padding:12px;margin-bottom:8px;align-items:flex-start}
+.stnum{width:27px;height:27px;border-radius:50%;background:var(--gdim);
+border:1px solid rgba(212,168,67,.2);color:var(--gold);font-size:11px;font-weight:700;
+font-family:monospace;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sttxt{font-size:12px;color:var(--t2);line-height:1.7;padding-top:2px}
+/* LOADING */
+.loading{text-align:center;padding:48px 20px;background:var(--card);
+border:1px solid var(--bdr);border-radius:14px}
+.spinner{width:44px;height:44px;border:3px solid var(--bdr);border-top-color:var(--gold);
+border-radius:50%;animation:spin .9s linear infinite;margin:0 auto 16px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.lmsg{font-family:monospace;font-size:12px;color:var(--gold);letter-spacing:.5px}
+.lbar{width:150px;height:2px;background:var(--bdr);border-radius:1px;margin:12px auto 0;overflow:hidden}
+.lfill{height:100%;background:linear-gradient(90deg,transparent,var(--gold),transparent);
+animation:shimmer 1.4s linear infinite;width:60%}
+@keyframes shimmer{from{transform:translateX(-150%)}to{transform:translateX(350%)}}
+/* ABOUT */
+.af{display:flex;gap:12px;background:var(--card);border:1px solid var(--bdr);
+border-radius:12px;padding:13px;margin-bottom:8px;align-items:flex-start}
+.afi{font-size:24px;flex-shrink:0}
+.aft{font-size:13px;font-weight:700;margin-bottom:3px}
+.afd{font-size:12px;color:var(--t2);line-height:1.6}
+/* EMPTY */
+.empty{text-align:center;padding:60px 20px}
+.empi{font-size:48px;opacity:.25;margin-bottom:12px}
+.empt{font-size:15px;color:var(--t2);font-weight:600;margin-bottom:6px}
+.empd{font-size:12px;color:var(--t3);line-height:1.7;max-width:280px;margin:0 auto}
+/* ANIMS */
+.si{animation:si .3s ease}
+@keyframes si{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+input[type=file]{display:none}
+.divider{height:1px;background:var(--bdr);margin:16px 0}
+.info-box{background:var(--gdim);border:1px solid rgba(212,168,67,.2);border-radius:12px;padding:13px;margin-top:8px}
+.info-lbl{font-size:10px;color:var(--gold);font-family:monospace;letter-spacing:1px;margin-bottom:5px}
+.info-txt{font-size:12px;color:var(--t2);line-height:1.7}
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="spl-logo">⚖</div>
+  <div class="spl-title">VAADVICHAR</div>
+  <div class="spl-sub">AI Legal Intelligence · Indian Law</div>
+  <div class="spl-bar"><div class="spl-fill"></div></div>
+  <div class="spl-pill">● LIVE DEMO MODE</div>
+</div>
+
+<!-- APP -->
+<div id="copytoast" class="toast2">✓ Copied to clipboard!</div>
+<div id="app">
+  <div class="hdr">
+    <div class="hdr-logo">⚖</div>
+    <div style="flex:1">
+      <div class="hdr-ttl">VAADVICHAR</div>
+      <div class="hdr-sub">AI Legal Analyzer · Indian Law</div>
+    </div>
+    <div class="live-pill">LIVE DEMO</div>
+  </div>
+
+  <div class="pages">
+
+    <!-- HOME -->
+    <div class="page on" id="pg-home">
+      <div class="hero">
+        <div class="hero-badge">⚖ Senior Advocate AI · 5 Demo Cases</div>
+        <div class="hero-h">Think Like a<br><span style="color:var(--gold)">25-Year Senior Advocate</span></div>
+        <div class="hero-p">Scan any legal document or pick a demo case. Get complete analysis — arguments, bail strategy, cross-exam questions, HC/SC options — instantly.</div>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="stat-n">6</div><div class="stat-l">Law Layers</div></div>
+        <div class="stat"><div class="stat-n">15</div><div class="stat-l">Trap Checks</div></div>
+        <div class="stat"><div class="stat-n">8</div><div class="stat-l">Bail Types</div></div>
+        <div class="stat"><div class="stat-n">5</div><div class="stat-l">Live Cases</div></div>
+      </div>
+
+      <div class="sec-t">📷 SCAN A REAL DOCUMENT</div>
+      <div class="cchip" onclick="goPage('scan')">
+        <div class="cchip-i">📷</div>
+        <div class="cchip-t"><div class="cchip-tt">Scan / Upload Document</div><div class="cchip-st">FIR, Chargesheet, Court Order, any legal doc</div></div>
+        <div class="cchip-badge" style="background:var(--grdim);color:var(--green)">LIVE</div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="sec-t">⚖ 5 DEMO CASES — TAP TO ANALYSE</div>
+
+      <div class="cchip" onclick="runCase(0)">
+        <div class="cchip-i">🏛️</div>
+        <div class="cchip-t"><div class="cchip-tt">Terror / UAPA — Bomb Blast</div><div class="cchip-st">Ahmedabad · Sessions Court · Bail</div></div>
+        <div class="cchip-badge" style="background:var(--rdim);color:var(--red)">CRITICAL</div>
+      </div>
+      <div class="cchip" onclick="runCase(1)">
+        <div class="cchip-i">⚖️</div>
+        <div class="cchip-t"><div class="cchip-tt">Dowry Death — BNS 80</div><div class="cchip-st">Pune · Sessions Court · Strict Judge</div></div>
+        <div class="cchip-badge" style="background:var(--adim);color:var(--amber)">HIGH</div>
+      </div>
+      <div class="cchip" onclick="runCase(2)">
+        <div class="cchip-i">🔔</div>
+        <div class="cchip-t"><div class="cchip-tt">SC/ST Act — False Case</div><div class="cchip-st">Bhopal · High Court · Anticipatory Bail</div></div>
+        <div class="cchip-badge" style="background:var(--adim);color:var(--amber)">HIGH</div>
+      </div>
+      <div class="cchip" onclick="runCase(3)">
+        <div class="cchip-i">🏠</div>
+        <div class="cchip-t"><div class="cchip-tt">Property Fraud — BNS 318</div><div class="cchip-st">Mumbai · Sessions Court · Cheating</div></div>
+        <div class="cchip-badge" style="background:var(--bdim);color:var(--blue)">MEDIUM</div>
+      </div>
+      <div class="cchip" onclick="runCase(4)">
+        <div class="cchip-i">👨‍👩‍👧</div>
+        <div class="cchip-t"><div class="cchip-tt">POCSO — Minor Victim</div><div class="cchip-st">Delhi · Special Court · Bail Refused</div></div>
+        <div class="cchip-badge" style="background:var(--rdim);color:var(--red)">CRITICAL</div>
+      </div>
+    </div>
+
+    <!-- SCAN -->
+    <div class="page" id="pg-scan">
+      <div class="sec-t">📷 SCAN OR UPLOAD DOCUMENT</div>
+      <div class="scan-area" id="scanArea" onclick="document.getElementById('fi').click()">
+        <div class="scan-i">📄</div>
+        <div class="scan-title">Tap to Scan Document</div>
+        <div class="scan-sub">Take a photo of any FIR, chargesheet, court order or legal document.<br>Supports JPG, PNG, PDF</div>
+        <button class="upbtn" onclick="event.stopPropagation();document.getElementById('fi').click()">📷 Camera / Gallery</button>
+      </div>
+      <input type="file" id="fi" accept="image/*,application/pdf" capture="environment" onchange="handleFile(this)"/>
+
+      <div class="fprev" id="fprev">
+        <div style="font-size:28px" id="ficon">📄</div>
+        <div style="flex:1">
+          <div style="font-size:13px;font-weight:600;word-break:break-all" id="fname">file.jpg</div>
+          <div style="font-size:11px;color:var(--t2);font-family:monospace" id="fsize">0 KB</div>
+        </div>
+        <div class="fdel" onclick="clearFile()">✕</div>
+      </div>
+
+      <div class="ocr-box" id="ocrBox">
+        <div class="sec-t">🔍 Reading Document…</div>
+        <div class="ocr-row wait" id="os1"><span style="width:20px">📸</span>Loading document…</div>
+        <div class="ocr-row wait" id="os2"><span style="width:20px">🔍</span>Extracting text via OCR…</div>
+        <div class="ocr-row wait" id="os3"><span style="width:20px">⚖️</span>Identifying legal sections…</div>
+        <div class="ocr-row wait" id="os4"><span style="width:20px">🧠</span>Analysing with AI…</div>
+        <div class="ocr-row wait" id="os5"><span style="width:20px">✅</span>Analysis ready</div>
+        <div class="obar"><div class="ofill" id="ofill"></div></div>
+      </div>
+
+      <div class="tprev" id="tprev"></div>
+      <button class="btn-gold" id="scanbtn" onclick="analyseScanned()">⚖  ANALYSE THIS DOCUMENT</button>
+
+      <div class="divider"></div>
+      <div class="sec-t" style="margin-bottom:10px">OR USE DEMO CASES:</div>
+      <div class="cchip" onclick="runCase(0)"><div class="cchip-i">🏛️</div><div class="cchip-t"><div class="cchip-tt">Terror / UAPA Case</div><div class="cchip-st">Instant analysis</div></div><div class="cchip-badge" style="background:var(--gdim);color:var(--gold)">DEMO</div></div>
+      <div class="cchip" onclick="runCase(1)"><div class="cchip-i">⚖️</div><div class="cchip-t"><div class="cchip-tt">Dowry Death — BNS 80</div><div class="cchip-st">Instant analysis</div></div><div class="cchip-badge" style="background:var(--gdim);color:var(--gold)">DEMO</div></div>
+      <div class="cchip" onclick="runCase(2)"><div class="cchip-i">🔔</div><div class="cchip-t"><div class="cchip-tt">SC/ST Act — False Case</div><div class="cchip-st">Instant analysis</div></div><div class="cchip-badge" style="background:var(--gdim);color:var(--gold)">DEMO</div></div>
+      <div class="cchip" onclick="runCase(3)"><div class="cchip-i">🏠</div><div class="cchip-t"><div class="cchip-tt">Property Fraud</div><div class="cchip-st">Instant analysis</div></div><div class="cchip-badge" style="background:var(--gdim);color:var(--gold)">DEMO</div></div>
+      <div class="cchip" onclick="runCase(4)"><div class="cchip-i">👨‍👩‍👧</div><div class="cchip-t"><div class="cchip-tt">POCSO Case</div><div class="cchip-st">Instant analysis</div></div><div class="cchip-badge" style="background:var(--gdim);color:var(--gold)">DEMO</div></div>
+
+      <div class="info-box">
+        <div class="info-lbl">💡 DEMO NOTE</div>
+        <div class="info-txt">In this demo, scanning shows the OCR process visually. The production app uses Claude AI to read your actual document text and generate real analysis from it.</div>
+      </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div class="page" id="pg-results">
+      <div id="resContent">
+        <div class="empty"><div class="empi">⚖️</div><div class="empt">No Analysis Yet</div><div class="empd">Scan a document or pick a demo case to see complete AI analysis here.</div></div>
+      </div>
+    </div>
+
+    <!-- ABOUT -->
+    <div class="page" id="pg-about">
+      <div class="card2" style="text-align:center;margin-bottom:16px">
+        <div style="font-size:44px;margin-bottom:12px">⚖️</div>
+        <div style="font-family:monospace;font-size:20px;font-weight:700;color:var(--gold);letter-spacing:3px;margin-bottom:8px">VAADVICHAR</div>
+        <div style="font-size:12px;color:var(--t2);line-height:1.7;margin-bottom:12px">AI Legal Intelligence for Indian Courts<br>5 Live Demo Cases · 2026</div>
+        <div style="background:var(--rdim);border:1px solid rgba(240,84,84,.25);border-radius:10px;padding:8px 14px">
+          <span style="font-size:11px;color:#f05454;font-family:monospace">● LIVE DEMO — Collecting Lawyer Feedback</span>
+        </div>
+      </div>
+      <div class="sec-t">🧠 FULL APP FEATURES</div>
+      <div class="af"><div class="afi">📷</div><div><div class="aft">Document Scanning & OCR</div><div class="afd">Scan any FIR, chargesheet, court order. AI reads and analyses automatically.</div></div></div>
+      <div class="af"><div class="afi">🏛️</div><div><div class="aft">Indian Constitution</div><div class="afd">Art. 14, 19, 20, 21, 22 checked for every case automatically.</div></div></div>
+      <div class="af"><div class="afi">⚖️</div><div><div class="aft">BNS · BNSS · BSA 2023</div><div class="afd">New laws from July 2024. Automatic IPC → BNS mapping.</div></div></div>
+      <div class="af"><div class="afi">🔍</div><div><div class="aft">15-Point Procedural Scanner</div><div class="afd">FIR delay, confession validity, TIP, chargesheet timeline, evidence chain.</div></div></div>
+      <div class="af"><div class="afi">🔓</div><div><div class="aft">All 8 Types of Bail</div><div class="afd">Regular, Anticipatory, Default, Medical, Parity, Interim, Appeal, Special Laws.</div></div></div>
+      <div class="af"><div class="afi">💬</div><div><div class="aft">Lawyer Input & Collaboration</div><div class="afd">Add context, challenge AI, get updated analysis instantly.</div></div></div>
+      <div class="af"><div class="afi">📁</div><div><div class="aft">Case Folder Management</div><div class="afd">Store 20+ cases, multiple documents per case, view anytime.</div></div></div>
+      <div class="af"><div class="afi">🏛️</div><div><div class="aft">Sessions → HC → Supreme Court</div><div class="afd">Arguments recalibrated for each court level automatically.</div></div></div>
+      <div style="border-top:1px solid var(--bdr);margin:16px 0"></div>
+      <div style="font-size:10px;color:var(--t3);text-align:center;font-family:monospace;line-height:1.9">
+        FOR LEGAL RESEARCH & EDUCATIONAL PURPOSES ONLY<br>
+        NOT A SUBSTITUTE FOR PROFESSIONAL LEGAL ADVICE<br>
+        © 2026 VAADVICHAR
+      </div>
+    </div>
+
+  </div><!-- /pages -->
+
+  <div class="bnav">
+    <button class="nb on" id="nb-home" onclick="goPage('home')"><span class="nbi">🏠</span>Home</button>
+    <button class="nb" id="nb-scan" onclick="goPage('scan')"><span class="nbi">📷</span>Scan</button>
+    <button class="nb" id="nb-results" onclick="goPage('results')"><span class="nbi">📋</span>Results<span class="nbadge" id="rbdg">1</span></button>
+    <button class="nb" id="nb-about" onclick="goPage('about')"><span class="nbi">ℹ️</span>About</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════
+// ALL 5 DEMO CASES
+// ═══════════════════════════════════════════════════
+const CASES=[
+// 0: TERROR
+{title:"State v. Mohammed Salim — UAPA Bomb Blast",sev:"Critical",
+stage:"Bail Application · Sessions Court, Ahmedabad",type:"FIR + Arrest Memo",
+summ:"Accused arrested 3 days after blast. Real perpetrators killed in encounter. Case rests entirely on a retracted confession recorded on Day 18 without UAPA safeguards. Chargesheet filed 35 days late — default bail right has accrued. Multiple critical procedural violations found.",
+rec:"File DEFAULT BAIL application IMMEDIATELY under BNSS 187(3). Chargesheet filed Day 95, beyond 60-day limit. Simultaneously challenge confession admissibility. Both together make this extremely strong for defence.",
+alerts:[
+{type:"BAIL",title:"DEFAULT BAIL RIGHT HAS ACCRUED — DAY 95, NOT DAY 60",
+det:"Arrest: Day 0. Statutory chargesheet deadline under BNSS 187(3): Day 60. Actual chargesheet filing date: Day 95. That is a 35-day overshoot — not a technicality, a hard breach. No extension was sought before Day 60, and none was granted. The right to default bail vested automatically the instant midnight struck on Day 60. Filing the chargesheet 35 days later does not cure the breach — it confirms it.",
+act:"Calculate and plead the exact day-count in the cause title itself: 'Arrested DD/MM, chargesheet filed DD/MM — Day 95.' Demand the diary entry showing whether any extension application was moved between Day 55–60. If none exists, say so explicitly in para 1.",
+cite:"Rakesh Kumar Paul v. State of Assam (2017) 15 SCC 133 — the right is indefeasible the instant the clock runs out, full stop"},
+{type:"PROCEDURAL",title:"CONFESSION ON DAY 18 — A 16-DAY GAP NO ONE HAS EXPLAINED",
+det:"UAPA Section 32 requires production before a Magistrate within 48 HOURS of recording — not 18 days after arrest. That is a 16-day unaccounted gap between the statutory clock starting and the confession being recorded. In that window: no right-to-silence warning on record, no Magistrate involvement, no voluntariness certificate. A confession born of 18 days of unsupervised custody is not voluntary — it is the product of attrition.",
+act:"Demand the case diary for Days 1–18, entry by entry. Make the IO account for every single day in cross. If even one day has no entry, that gap alone is fatal to 'voluntariness.' Pull jail medical register entries for those 18 days.",
+cite:"Kartar Singh v. State of Punjab (1994) 3 SCC 569 — Constitution Bench: strict compliance, not substantial compliance"},
+{type:"CONSTITUTIONAL",title:"ARTICLE 20(3) — NOT A TECHNICALITY, A KILL SHOT",
+det:"No record that the accused was told he was not bound to speak. That single omission renders the confession void ab initio — not weak, not doubtful, VOID. A void confession is not weighed against other evidence; it is struck from the record entirely, as if it never existed. My Lord, you cannot convict on a document the Constitution says does not exist.",
+act:"Move to strike the confession from the record at the bail stage itself — do not wait for trial. Once struck, ask Prosecution on record: what evidence remains? Force that answer in writing.",
+cite:"Nandini Satpathy v. P.L. Dani (1978) 2 SCC 424"},
+{type:"EVIDENCE",title:"THE PROSECUTION'S OWN TIMELINE DESTROYS THEIR CASE",
+det:"The actual attackers are dead — killed in the encounter the Prosecution itself documents. No CCTV places this accused at the scene. No CDR. No forensic trace — not one fibre, not one print. My Lord, the Prosecution is asking this Court to believe a man participated in an attack carried out by people already dead before he was even arrested. That is not a gap in evidence — it is a logical impossibility built into their own chargesheet.",
+act:"Frame the discharge application around one sentence: 'the Prosecution's own narrative makes participation by this accused physically impossible.' Demand under Section 207 BNSS every CCTV log, CDR tower-dump, and FSL report — and if none exists, get that absence certified in writing.",
+cite:"Adambhai Sulemanbhai Ajmeri v. State of Gujarat (2014) 7 SCC 716 — identical fact pattern, 11-year wrongful imprisonment, full acquittal"}
+],
+sections:[
+{code:"UAPA Section 15",name:"Terrorist Act",desc:"Alleged involvement in blast. Real perpetrators dead — direct involvement cannot be proven.",str:"Weak"},
+{code:"UAPA Section 32",name:"Confession Rules",desc:"All required confession procedures violated. Confession inadmissible.",str:"Strong"},
+{code:"BNSS 187(3)",name:"Default Bail",desc:"Chargesheet Day 95 — beyond 60-day limit. Automatic bail right accrued.",str:"Strong"},
+{code:"BNS 103",name:"Murder — 8 Killed",desc:"Additionally charged. Requires direct proof of involvement.",str:"Weak"}
+],
+pros:[
+{t:"UAPA 32 — DSP Confession Admissible",d:"Under UAPA, confession to DSP rank is admissible. Contains details only participant could know. Retraction must be independently proven.",c:"State of Maharashtra v. Abdul Hamid (2015)",s:"Medium"},
+{t:"UAPA 43D(5) — Special Bail Bar",d:"Bail shall not be granted if accusation is prima facie true. Confession provides prima facie material.",c:"NIA v. Zahoor Ahmad Shah Watali (2019) SC",s:"Medium"}
+],
+def:[
+{t:"Default Bail — Indefeasible, Not Discretionary",d:"My Lord, this is not a request — it is arithmetic. Day 0 to Day 60 is the law's deadline. Day 95 is when the Prosecution actually filed. That is 35 days the statute does not give them. No extension sought, none granted. The right vested the moment Day 60 expired and it cannot be retroactively erased by filing a chargesheet five weeks late. This Court has no discretion left to exercise on this point — only a duty to record.",c:"Rakesh Kumar Paul v. State of Assam (2017) 15 SCC 133",s:"Strong"},
+{t:"Confession Void — 16 Unaccounted Days Are the Whole Case Against Him",d:"Strip away the confession and tell me, my Lord, what is left? No CCTV. No CDR. No forensic trace. The entire edifice of this prosecution rests on a statement made on Day 18 — sixteen days after the 48-hour window UAPA Section 32 allows had already closed. No Magistrate. No voluntariness certificate. No right-to-silence warning on record. That is not a procedural lapse — that is the absence of the only evidence they have.",c:"Kartar Singh v. State of Punjab (1994) 3 SCC 569",s:"Strong"},
+{t:"Article 21 — 95 Days for a Man Who Could Not Have Been There",d:"Ninety-five days, my Lord. Ninety-five days in custody for an offence committed by men the Prosecution's own chargesheet admits are dead. There is no preventive purpose left to serve — the threat, if it ever existed, is already neutralised. This is no longer detention pending investigation. It is punishment without trial, and Article 21 does not permit that for even one more day, let alone ninety-five.",c:"Union of India v. K.A. Najeeb (2021) 3 SCC 713",s:"Strong"},
+{t:"Akshardham Is Not a Precedent — It Is This Case",d:"My Lord, I am not asking this Court to extend a principle by analogy. I am asking it to recognise that it has seen this exact fact pattern before — real attackers already dead, a retracted confession standing alone, six innocent men who paid eleven years for someone else's failure to investigate properly. The Supreme Court corrected that injustice once. This Court has the chance to prevent it from happening a second time, at the bail stage, before a single day more is lost.",c:"Adambhai Sulemanbhai Ajmeri v. State of Gujarat (2014) 7 SCC 716",s:"Strong"}
+],
+bail:{elig:true,type:"Default",
+args:["Chargesheet Day 95 — 35 days beyond 60-day limit","Default bail under BNSS 187(3) indefeasible right","Real perpetrators killed — accused cannot be guilty","Confession void — UAPA Section 32 not followed","Zero independent evidence linking accused","Art. 21 violated by 95+ days detention"],
+opp:["UAPA Section 43D(5) — special bail bar","Confession contains planning details","National security considerations","Flight risk"],
+rec:"File default bail FIRST — court cannot refuse once deadline missed. Cite K.A. Najeeb (2021). Offer: surrender passport, weekly police reporting, no travel outside state."},
+cross:[
+{wit:"DSP — Confession Recorder",qs:["Was accused informed IN WRITING of right to remain silent before confession?","Was accused produced before Magistrate within 48 hours of confession?","Which Magistrate certified confession as voluntary — produce certificate?","Was medical exam done before and after confession recording?","Was video recording made of confession as required under UAPA?"]},
+{wit:"Investigating Officer",qs:["What specific evidence links accused to the blast site directly?","The actual attackers were killed — how did this accused participate?","Why was chargesheet filed Day 95 when law requires Day 60?","Was court permission obtained to extend custody beyond 60 days?"]}
+],
+higher:[
+{court:"High Court of Gujarat",rem:"Bail — Section 483 BNSS",grd:"If Sessions Court refuses default bail citing UAPA, HC has overriding power. Cite K.A. Najeeb (2021) — Art. 21 overrides UAPA when trial not progressing.",tl:"File within 7 days of Sessions Court refusal"},
+{court:"Supreme Court of India",rem:"SLP — Article 136",grd:"Mirrors Akshardham (2014) exactly. SC takes these seriously after Akshardham precedent.",tl:"Within 30 days of HC order"}
+],
+prec:[
+{c:"Adambhai Ajmeri v. State of Gujarat (2014)",ct:"Supreme Court",r:"6 acquitted after 11 years. Conviction on retracted confessions with no corroboration unsustainable.",s:"defence"},
+{c:"Rakesh Kumar Paul v. State of Assam (2017)",ct:"Supreme Court",r:"Default bail is indefeasible right. Expiry of limitation cannot be cured by filing chargesheet.",s:"defence"},
+{c:"Union of India v. K.A. Najeeb (2021)",ct:"Supreme Court",r:"Art. 21 overrides UAPA bail bar when accused in custody long and trial not progressing.",s:"defence"},
+{c:"NIA v. Zahoor Ahmad Shah Watali (2019)",ct:"Supreme Court",r:"For UAPA bail denial, prima facie satisfaction needed. Prosecution will cite this.",s:"prosecution"}
+],
+steps:["TODAY — File default bail under BNSS 187(3) citing Day 95 chargesheet","TODAY — Get jail medical records showing accused condition in custody","THIS WEEK — File application challenging confession admissibility under UAPA 32","THIS WEEK — Record accused retraction on detailed affidavit","BEFORE HEARING — Cite K.A. Najeeb (2021) — Art. 21 overrides UAPA","IF BAIL REFUSED — File Habeas Corpus in Gujarat High Court immediately"],
+drafts:[
+{id:'d0a',icon:'📝',title:'Default Bail Application',sub:'Section 187(3) BNSS — Sessions Court',
+body:`IN THE COURT OF THE SESSIONS JUDGE, AHMEDABAD, GUJARAT
+Criminal Case No. ___/2024
+
+APPLICATION FOR DEFAULT BAIL UNDER SECTION 187(3)
+BHARATIYA NAGARIK SURAKSHA SANHITA, 2023
+
+State of Gujarat                         ...Prosecution
+Versus
+Mohammed Salim, Age 32 years,
+S/o Abdul Salim, R/o [Address], Ahmedabad   ...Applicant/Accused
+
+MOST RESPECTFULLY SHOWETH:
+
+1. The Applicant was arrested on 27.09.2024 in connection with FIR No.___/2024 for alleged offences under UAPA Sections 15, 16 and BNS Section 103.
+
+2. The mandatory 60-day period under Section 187(3) BNSS expired on 27.11.2024.
+
+3. The Prosecution failed to file chargesheet within 60 days. Chargesheet was filed on 3rd January 2025 — a delay of 35 days beyond the statutory deadline. No court permission was obtained for extension.
+
+LEGAL SUBMISSIONS:
+
+4. The Hon'ble Supreme Court in RAKESH KUMAR PAUL v. STATE OF ASSAM (2017) 15 SCC 133 held that the right to bail under Section 187(3) BNSS is an INDEFEASIBLE RIGHT. Once the limitation period expires, the accused is entitled to bail as a matter of right, regardless of whether chargesheet is subsequently filed.
+
+5. In UNION OF INDIA v. K.A. NAJEEB (2021) 3 SCC 713, the Supreme Court held that even under UAPA, Article 21 must be respected and prolonged incarceration without trial violates the right to personal liberty.
+
+GROUNDS FOR BAIL:
+6. Accused has permanent residential address and deep roots in community.
+7. All material evidence has been collected — no risk of tampering.
+8. Accused has no prior criminal antecedents.
+9. Real perpetrators of the blast were identified and killed in encounter — logical impossibility of accused's participation.
+
+PRAYER:
+This Hon'ble Court may be pleased to:
+(a) Release the Applicant on DEFAULT BAIL under Section 187(3) BNSS as an indefeasible right;
+(b) Fix reasonable bail bond and surety to satisfaction of this Court;
+(c) Pass such other orders as this Court deems fit and proper.
+
+Place: Ahmedabad         Advocate for the Applicant
+Date: ___/___/2025       Enrollment No.: ___________`},
+{id:'d0b',icon:'⚖️',title:'Written Arguments',sub:'Confession inadmissibility — Sessions Court',
+body:`IN THE COURT OF THE SESSIONS JUDGE, AHMEDABAD, GUJARAT
+Criminal Case No. ___/2024
+
+WRITTEN ARGUMENTS ON BEHALF OF THE ACCUSED
+
+A. BRIEF FACTS:
+1. The Accused was arrested on 27.09.2024, three days after the bomb blast of 24.09.2024. The real perpetrators were killed in a subsequent police encounter. The entire prosecution case rests on a confession recorded on Day 18 of police custody, which the Accused has retracted citing torture.
+
+B. CONFESSION IS INADMISSIBLE — UAPA SECTION 32 VIOLATED:
+2. Under Section 32 UAPA, for a confession to be admissible: (i) Accused must be informed he is not bound to confess; (ii) Accused must be produced before a Magistrate within 48 hours; (iii) Magistrate must record the confession after satisfying himself of voluntariness.
+
+3. None of these steps were followed. The confession was recorded by the DSP in his own office while the Accused was in police custody.
+
+4. This Court respectfully relies upon KARTAR SINGH v. STATE OF PUNJAB (1994) 3 SCC 569 — Constitution Bench held that confessional statements under special laws must strictly comply with procedural safeguards.
+
+5. The right against self-incrimination under Article 20(3) was violated. A statement extracted in violation of Art. 20(3) is void and cannot form the basis of any legal proceedings. [Nandini Satpathy v. P.L. Dani (1978) 2 SCC 424]
+
+C. ZERO INDEPENDENT CORROBORATION:
+6. Once the confession is excluded, the Prosecution has NO evidence — no CCTV, no CDR, no forensic evidence, no eyewitness, no weapons.
+
+7. This Court respectfully relies upon ADAMBHAI SULEMANBHAI AJMERI v. STATE OF GUJARAT (2014) 7 SCC 716 — Supreme Court acquitted all six accused after 11 years on identical facts.
+
+D. PRAYER:
+That this Hon'ble Court may be pleased to:
+(a) Declare the confession inadmissible;
+(b) Release the Accused on default bail under Section 187(3) BNSS;
+(c) Alternatively, discharge the Accused for want of any admissible evidence.
+
+Date: ___________          Advocate for the Accused
+Place: Ahmedabad`},
+{id:'d0c',icon:'🏛️',title:'Writ of Habeas Corpus',sub:'Gujarat High Court — Article 226',
+body:`IN THE HIGH COURT OF GUJARAT AT AHMEDABAD
+Writ Petition (Criminal) No. ___/2025
+
+Mohammed Salim, Through Counsel       ...Petitioner
+Versus
+State of Gujarat & Ors.                ...Respondents
+
+PETITION UNDER ARTICLE 226 FOR WRIT OF HABEAS CORPUS
+
+A. CAUSE OF ACTION:
+1. The Petitioner has been in illegal detention since 27.09.2024. The detention became illegal on 27.11.2024 when the 60-day statutory period expired without chargesheet being filed and without the Petitioner being produced for default bail.
+
+B. GROUNDS:
+2. Detention is illegal — statutory period under Section 187(3) BNSS expired and default bail right accrued as indefeasible right. [Rakesh Kumar Paul v. State of Assam (2017) SC]
+3. Detention violates Article 21 — no credible evidence, real perpetrators dead. [K.A. Najeeb (2021) SC]
+4. Confession is void — obtained in violation of Art. 20(3). Only evidence is non-existent.
+5. Situation directly covered by Adambhai Ajmeri (2014) SC — identical facts, wrongful 11-year detention.
+
+C. PRAYER:
+(a) Issue Writ of Habeas Corpus directing Respondents to produce Petitioner and show cause for detention;
+(b) Declare continued detention illegal and violative of Articles 20(3), 21, and 22;
+(c) Direct immediate release on terms this Court deems fit.
+
+URGENT MATTER — Fundamental rights being continuously violated.
+
+Date: ___________          Counsel for the Petitioner
+Place: Ahmedabad           Enrollment No.: ___________`}
+],
+},
+
+// 1: DOWRY
+{title:"State v. Vikram Singh — Dowry Death BNS 80",sev:"High",
+stage:"Bail Hearing · Sessions Court, Pune",type:"FIR + Post-Mortem Report",
+summ:"Wife found dead by hanging. Post-mortem inconclusive on suicide vs homicide. Dying declaration recorded by constable not magistrate — legally unreliable. Deceased had psychiatric history of depression with prescription. FIR filed 6 hours after death. No independent witnesses to any dowry demand.",
+rec:"Lead bail with psychiatric history and inconclusive PM — directly challenges dowry death presumption. Judge being strict means DO NOT say 'accused deserves bail'. Frame as: 'Medical evidence does not support the charge itself.' Proactively offer stringent conditions.",
+alerts:[
+{type:"EVIDENCE",title:"DYING DECLARATION — RECORDED BY A CONSTABLE, NOT A MAGISTRATE",
+det:"My Lord, the single most important statement in this entire case was taken down by a constable with no medical officer confirming fitness, no Magistrate present, no audio-video record. Compare that to the standard this Court itself demands for a Magistrate-recorded declaration — and there is no comparison to be made, because this declaration was never put through that filter at all. Zero corroboration exists. None.",
+act:"Get the exact rank and name of the recording officer on record — 'constable' must be nailed down with designation and PS posting. Cross the Investigating Officer on why a Magistrate was not summoned when one was available within the same district.",
+cite:"Paparambaka Rosamma v. State of AP (1999) 7 SCC 695 — police-recorded declarations carry inferior weight absent corroboration"},
+{type:"EVIDENCE",title:"POST-MORTEM SAYS 'INCONCLUSIVE' — THAT WORD IS DOING ALL THE WORK HERE",
+det:"BNS Section 80 needs an unnatural death PROVEN to be at the accused's hands. The post-mortem report does not say homicide. It does not say suicide. It says inconclusive — and an inconclusive finding cannot discharge the Prosecution's burden on the single most basic element of the offence. Add the documented psychiatric treatment for depression and the medical picture tilts, on the Prosecution's own paper, towards self-harm.",
+act:"Obtain the treating psychiatrist's prescription records with exact dates of consultation. File for a second post-mortem opinion from AIIMS or a Government Medical College and put the inconclusive finding squarely before the bail court in the opening paragraph.",
+cite:"Sharad Birdhichand Sarda v. State of Maharashtra (1984) 4 SCC 116 — the chain of circumstances must be complete, not merely consistent"},
+{type:"PROCEDURAL",title:"SIX HOURS, ONE WITNESS, ZERO PAPER TRAIL ON THE DOWRY DEMAND",
+det:"The entire dowry-demand allegation rests on one FIR, filed by one interested witness — the deceased's father — six hours after the death. No WhatsApp message. No bank transfer. No independent witness to a single demand, ever. BNS Section 80 requires cruelty 'soon before death' — not cruelty alleged for the first time six hours after death by the person with every emotional incentive to allege it.",
+act:"Demand the Prosecution produce, in writing, every piece of independent evidence of a dowry demand that exists outside the FIR itself. If the answer is none — and it will be none — move the discharge application on that admission alone.",
+cite:"Kans Raj v. State of Punjab (2000) 5 SCC 207 — 'soon before death' demands a proximate, not a retrospective, link"}
+],
+sections:[
+{code:"BNS 80 / IPC 304B",name:"Dowry Death",desc:"Death within 7 years + dowry harassment alleged. Statutory presumption applies — but PM is inconclusive.",str:"Medium"},
+{code:"BNS 85 / IPC 498A",name:"Cruelty to Wife",desc:"Allegation of harassment for Rs 5 lakhs demand.",str:"Medium"},
+{code:"BSA Section 111",name:"Presumption of Dowry Death",desc:"Once basic facts proven, court presumes guilt. Defence must rebut.",str:"Medium"}
+],
+pros:[
+{t:"Statutory Presumption — BSA Section 111",d:"Death within 7 years, unnatural, harassment soon before — court SHALL presume accused caused death. Neighbour heard quarrel 3 days before.",c:"Hem Chand v. State of Haryana (1994) SC",s:"Medium"},
+{t:"Dying Declaration Corroborated",d:"Neighbour heard quarrel 3 days before death. Even constable-recorded declaration can be used if corroborated.",c:"Khushal Rao v. State of Bombay (1958) SC",s:"Medium"}
+],
+def:[
+{t:"Psychiatric History — Suicide Not Dowry Death",d:"Deceased under psychiatric treatment for depression — prescription available. Inconclusive PM. Depression + hanging = medically explained suicide. BNS 80 does not apply if death caused by mental illness.",c:"State of Karnataka v. Manjunathegowda (2003) SC",s:"Strong"},
+{t:"Break Presumption — No Recent Cruelty",d:"One quarrel 3 days before death is not 'cruelty soon before death'. SC requires proximate live link. Single quarrel ≠ continuous cruelty required for BNS 80.",c:"Kans Raj v. State of Punjab (2000) SC",s:"Strong"},
+{t:"Dying Declaration — Constable Recording Unreliable",d:"Recorded by constable not Magistrate. Deceased's mental state not certified. Under psychiatric medication — may have been confused. Unreliable without fitness certificate.",c:"Paparambaka Rosamma v. State of AP (1999) SC",s:"Strong"},
+{t:"FIR Motivated — 6 Hour Delay",d:"6-hour delay suggests deliberation not spontaneous report. Dowry allegation may have been added after consultation to convert suicide into dowry case.",c:"Tara Singh v. State of Punjab (1991) SC",s:"Medium"}
+],
+bail:{elig:true,type:"Regular",
+args:["PM inconclusive — death not proven to be homicide","Deceased had psychiatric history — suicide medically plausible","Dying declaration by constable — legally very weak","No independent witnesses to any dowry demand","Accused has deep roots — no flight risk","Evidence already collected — no tampering"],
+opp:["Death within 7 years — BNS 80 prima facie applies","Judge known strict in dowry cases","Neighbour corroborates harassment","Minimum 7 years punishment"],
+rec:"Because judge is strict: Lead with MEDICAL EVIDENCE not bail entitlement. Open with inconclusive PM + psychiatric prescriptions. Frame: 'Medical evidence does not support BNS 80 on these facts.' Offer: surrender passport, weekly police reporting, surety deposit."},
+cross:[
+{wit:"Deceased's Father (Complainant)",qs:["Why did you wait 6 hours after finding your daughter to file FIR?","Do you have any written record or WhatsApp showing dowry demand?","Were you aware your daughter was being treated for depression?","Was a Magistrate or constable who recorded the dying declaration?","Did your daughter ever speak about wanting to end her life?"]},
+{wit:"Neighbour Witness",qs:["What exact words did you hear — specific words or raised voices?","Had you heard arguments from this house before?","Did deceased or accused ever mention a dowry dispute to you?","From what distance and through what were you hearing?"]}
+],
+higher:[{court:"Bombay High Court",rem:"Bail — Section 483 BNSS",grd:"HC can reappreciate evidence. Emphasise inconclusive PM + psychiatric history. Medical facts directly negate the charge.",tl:"Within 10 days of Sessions Court refusal"}],
+prec:[
+{c:"Kans Raj v. State of Punjab (2000)",ct:"Supreme Court",r:"Cruelty 'soon before death' needs proximate link. Time gap destroys presumption.",s:"defence"},
+{c:"Paparambaka Rosamma v. State of AP (1999)",ct:"Supreme Court",r:"Magistrate-recorded dying declaration most reliable. Constable recording is suspect.",s:"defence"},
+{c:"Hem Chand v. State of Haryana (1994)",ct:"Supreme Court",r:"Once basic facts proven, presumption applies and burden shifts to accused.",s:"prosecution"}
+],
+steps:["TODAY — Collect deceased psychiatric prescriptions as documentary evidence","TODAY — File bail application leading with inconclusive PM and medical history","THIS WEEK — Apply for second post-mortem by independent government doctor","THIS WEEK — Challenge dying declaration admissibility in writing","BEFORE TRIAL — File discharge for BNS 80 if PM remains inconclusive"],
+drafts:[
+{id:'d1a',icon:'📝',title:'Bail Application',sub:'Regular bail — Sessions Court Pune',
+body:`IN THE COURT OF THE SESSIONS JUDGE, PUNE, MAHARASHTRA
+Sessions Case No. ___/2024
+
+APPLICATION FOR BAIL UNDER SECTION 480 BNSS 2023
+
+State of Maharashtra      ...Prosecution
+Versus
+Vikram Singh, Age 34 years ...Applicant/Accused
+
+MOST RESPECTFULLY SHOWETH:
+
+1. The Applicant is arrested under Sections 80 and 85 BNS in connection with the alleged unnatural death of his wife Priya Singh on 15.03.2024.
+
+PRELIMINARY SUBMISSION:
+2. The post-mortem report dated 16.03.2024 is INCONCLUSIVE on cause of death. For Section 80 BNS to apply, unnatural death must be PROVEN. An inconclusive post-mortem cannot sustain the charge.
+
+3. The deceased was under documented psychiatric treatment for clinical depression. Depression combined with hanging is a medically recognised pattern of suicide. [State of Karnataka v. Manjunathegowda (2003) 2 SCC 188]
+
+GROUNDS FOR BAIL:
+4. Dying declaration recorded by a constable, not a Magistrate — no certificate of fitness. [Paparambaka Rosamma v. State of AP (1999) 7 SCC 695]
+5. No independent witness to any dowry demand — entire case rests on FIR filed 6 hours after death by an interested party.
+6. Cruelty not "soon before death" — one quarrel 3 days prior does not satisfy the proximate link required. [Kans Raj v. State of Punjab (2000) 5 SCC 207]
+7. All evidence already collected — no possibility of tampering.
+8. No prior criminal antecedents.
+
+PRAYER:
+Release the Applicant on bail with conditions including personal bond, surrendering passport, weekly reporting.
+
+Date: ___________          Advocate for the Applicant
+Place: Pune`},
+{id:'d1b',icon:'🛡️',title:'Discharge Application',sub:'Challenge BNS 80 — Section 250 BNSS',
+body:`IN THE COURT OF THE SESSIONS JUDGE, PUNE, MAHARASHTRA
+Sessions Case No. ___/2024
+
+APPLICATION FOR DISCHARGE UNDER SECTION 250 BNSS 2023
+
+MOST RESPECTFULLY SHOWETH:
+
+1. The Applicant faces charges under BNS Sections 80 and 85. The Applicant submits there are no sufficient grounds for proceeding.
+
+REQUIREMENTS OF BNS SECTION 80 NOT MET:
+2. (a) Death by unnatural circumstances — NOT PROVEN, PM inconclusive; (b) Death within 7 years — admitted; (c) Death caused by accused — NOT PROVEN; (d) Cruelty soon before death — NOT PROVEN, no independent witness.
+
+3. In SHARAD BIRDHICHAND SARDA v. STATE OF MAHARASHTRA (1984) 4 SCC 116, the chain of circumstances must be complete. The medical explanation of suicide due to psychiatric illness is stronger than the unproven dowry death theory.
+
+4. Dying declaration recorded by constable is inadmissible as sole basis for framing charges. No independent evidence of dowry demand exists — no written demand, no witness, no bank transfer.
+
+PRAYER:
+(a) Discharge the Applicant from charge under Section 80 BNS;
+(b) Discharge from charge under Section 85 BNS for want of independent evidence;
+(c) Set the Applicant at liberty.
+
+Date: ___________          Advocate for the Applicant
+Place: Pune`},
+{id:'d1c',icon:'📨',title:'Legal Notice to Police',sub:'Against biased investigation',
+body:`THROUGH REGISTERED POST WITH A.D.
+
+To, The Superintendent of Police, Pune City, Maharashtra.
+
+Sub: Legal Notice under Section 41A BNSS against unlawful arrest and biased investigation in FIR No.___/2024.
+
+Sir/Madam,
+
+1. My Client's wife died on 15.03.2024. The post-mortem report is INCONCLUSIVE on suicide vs homicide. Despite this, my Client has been arrested and subjected to biased investigation.
+
+2. ILLEGAL ARREST: Section 41A BNSS mandates notice and opportunity to appear before arrest in offences punishable with less than 7 years. This was not followed. [Arnesh Kumar v. State of Bihar (2014) 8 SCC 273]
+
+3. BIASED INVESTIGATION: The deceased's documented psychiatric history of depression has been completely ignored. A fair investigation would have examined the treating psychiatrist and obtained forensic psychiatric opinion. None of this has been done.
+
+4. DEMAND: Within 7 days, supply all investigation documents, record the psychiatrist's statement, and conduct fair investigation.
+
+5. CONSEQUENCE: Failure to comply will result in approach to the Bombay High Court for writ of mandamus and compensation for illegal arrest.
+
+Dated: ___________   Advocate for Vikram Singh`}
+],
+},
+
+// 2: SC/ST
+{title:"Ramesh Patel v. State of MP — SC/ST Act Anticipatory Bail",sev:"High",
+stage:"Anticipatory Bail · High Court of Madhya Pradesh",type:"FIR Copy",
+summ:"Landlord accused of casteist slurs during property dispute. FIR filed 15 days after incident by tenant facing eviction notice. Only witnesses are complainant and his brother — interested parties. Sessions Court refused anticipatory bail citing SC/ST Act Section 18. HC can override using Prathvi Raj Chauhan (2020) SC Constitution Bench.",
+rec:"Lead with Prathvi Raj Chauhan (2020) SC Constitution Bench — Section 18 bar does NOT apply if no prima facie case. Systematically show: 15-day delay + only interested witnesses + eviction motive = no prima facie case. Sessions Court applied wrong legal test.",
+alerts:[
+{type:"PROCEDURAL",title:"15-DAY FIR DELAY — CLEAR INDICATOR OF FALSE CASE",
+det:"Incident 10 Jan 2024, FIR filed 25 Jan — 15 days later. Genuine victim of casteist abuse would report immediately. Timing coincides exactly with eviction notice response.",
+act:"Make delay centrepiece of HC argument. Ask: if abuse was severe why wait 15 days? FIR filed in retaliation, not for justice.",
+cite:"Mafat Lal Meena v. State of Rajasthan (2012) HC"},
+{type:"EVIDENCE",title:"NO INDEPENDENT WITNESSES — INTERESTED PARTIES ONLY",
+det:"Only witnesses are complainant and brother — both with direct eviction motive. No independent witnesses despite incident in residential area.",
+act:"File affidavit listing neighbours present that day. Challenge prosecution to produce one independent witness.",
+cite:"Hitesh Verma v. State of Uttarakhand (2020) SC"},
+{type:"CONSTITUTIONAL",title:"SC/ST SECTION 18 — NOT AN ABSOLUTE BAR",
+det:"Sessions Court incorrectly applied Section 18 as absolute bar. SC Constitution Bench in Prathvi Raj Chauhan (2020): Section 18 bar does NOT apply if accused shows prima facie no SC/ST offence is made out.",
+act:"Cite Prathvi Raj Chauhan (2020) as primary authority. No independent witness + 15-day delay + eviction motive = no prima facie case.",
+cite:"Prathvi Raj Chauhan v. Union of India (2020) SC Constitution Bench — Section 18 bar not absolute"}
+],
+sections:[
+{code:"SC/ST Act 3(1)(r)",name:"Casteist Abuse",desc:"Intentional insult using caste identity. Requires specific caste reference — mere general insult insufficient.",str:"Medium"},
+{code:"BNS 352 / IPC 504",name:"Intentional Insult",desc:"Words intended to provoke breach of peace.",str:"Medium"},
+{code:"SC/ST Act Section 18",name:"No Anticipatory Bail",desc:"Bar on anticipatory bail — BUT overridable per Prathvi Raj Chauhan if no prima facie case.",str:"Medium"}
+],
+pros:[
+{t:"SC/ST Act — Special Protection",d:"Parliament removed anticipatory bail to prevent wealthy accused from escaping. Landlord-tenant power imbalance makes bail dangerous.",c:"State of MP v. Ram Krishna Balothia (1995) SC",s:"Medium"},
+{t:"Two Witnesses Confirm Abuse",d:"Both complainant and brother confirm casteist slurs. Related witnesses not disqualified — their testimony admissible.",c:"Vadivelu Thevar v. State of Madras (1957) SC",s:"Weak"}
+],
+def:[
+{t:"Prathvi Raj Chauhan — No Prima Facie Case",d:"SC Constitution Bench (2020): Section 18 bar does not apply if accused shows no prima facie SC/ST case. 15-day delay + only interested witnesses + eviction motive = no prima facie case made out.",c:"Prathvi Raj Chauhan v. Union of India (2020) SC Constitution Bench",s:"Strong"},
+{t:"Clear Motive — Eviction Notice",d:"Eviction notice issued for 8 months rent default. FIR filed 15 days later. Sequence shows retaliation not genuine complaint.",c:"Fiona Shrikhande v. State of Maharashtra (2013) SC",s:"Strong"},
+{t:"Casteist Intent Must Be Specifically Proven",d:"Caste reference must be specific in abuse — mere general insult insufficient. Also: caste identity of accused must be verified.",c:"Hitesh Verma v. State of Uttarakhand (2020) SC",s:"Medium"},
+{t:"Article 21 — False Arrest Violates Liberty",d:"Clean record, property owner, no flight risk. Arrest based on prima facie false case violates Art. 21. HC has overriding duty to protect fundamental rights.",c:"Arnesh Kumar v. State of Bihar (2014) SC",s:"Strong"}
+],
+bail:{elig:true,type:"Anticipatory",
+args:["Prathvi Raj Chauhan (2020) — Section 18 bar not absolute if no prima facie case","15-day FIR delay destroys credibility","Only witnesses are complainant and brother — interested parties","Clear motive — eviction notice 8 days before FIR","Property owner — zero flight risk","Clean criminal record"],
+opp:["Section 18 — Parliament specifically barred anticipatory bail","Sessions Court already refused","Victim from marginalised community needs protection","Landlord has power over tenant"],
+rec:"Lead with Prathvi Raj Chauhan (2020) Constitution Bench — binding on HC. Systematically show no prima facie case. Offer: no contact with complainant, will not enter disputed property."},
+cross:[{wit:"Complainant (Tenant)",qs:["When exactly did you receive the eviction notice?","FIR filed 15 days after incident — why did you wait?","Can you name any independent person who witnessed the abuse?","What exact words were used — repeat word for word?","Have you paid rent for past 8 months? Show records?","Did you consult a lawyer before filing this FIR?"]}],
+higher:[
+{court:"High Court of Madhya Pradesh",rem:"Anticipatory Bail — Section 482 BNSS",grd:"Prathvi Raj Chauhan (2020) — binding authority. No prima facie case: 15-day delay, interested witnesses only, clear false case motive. Sessions Court applied wrong legal test.",tl:"Currently pending — push for urgent hearing"},
+{court:"Supreme Court of India",rem:"SLP — Article 136",grd:"Pure question of law — correct application of Prathvi Raj Chauhan. SC will hear to clarify its own Constitution Bench ruling.",tl:"Within 30 days of HC refusal"}
+],
+prec:[
+{c:"Prathvi Raj Chauhan v. Union of India (2020)",ct:"SC Constitution Bench",r:"Section 18 bar NOT absolute — does not apply if no prima facie SC/ST case made out.",s:"defence"},
+{c:"Hitesh Verma v. State of Uttarakhand (2020)",ct:"Supreme Court",r:"Casteist intent must be specifically proven. Mere abuse without caste reference insufficient.",s:"defence"},
+{c:"Arnesh Kumar v. State of Bihar (2014)",ct:"Supreme Court",r:"Arrest should not be automatic. Police must apply mind. Protects against false cases.",s:"defence"},
+{c:"State of MP v. Ram Krishna Balothia (1995)",ct:"Supreme Court",r:"Section 18 SC/ST Act is constitutional and valid. Prosecution will rely on this.",s:"prosecution"}
+],
+steps:["URGENT — File application for urgent HC hearing date today","TODAY — Collect eviction notice copy with date to prove motive","TODAY — Collect 8-month rent default records as documentary evidence","THIS WEEK — Get affidavits from neighbours that no incident occurred","THIS WEEK — Prepare written arguments leading with Prathvi Raj Chauhan (2020)","IF BAIL GRANTED — Comply with all conditions immediately"],
+drafts:[
+{id:'d2a',icon:'📝',title:'Anticipatory Bail Application',sub:'High Court of MP — Section 482 BNSS',
+body:`IN THE HIGH COURT OF MADHYA PRADESH, BENCH AT JABALPUR/BHOPAL
+Criminal Misc. Petition No. ___/2024
+
+APPLICATION FOR ANTICIPATORY BAIL UNDER SECTION 482 BNSS 2023
+
+Ramesh Patel  ...Applicant   Versus   State of Madhya Pradesh ...Respondent
+
+MOST RESPECTFULLY SHOWETH:
+
+1. The Applicant apprehends arrest under Section 3(1)(r) SC/ST Act and BNS Section 352.
+
+CRITICAL SUBMISSION — SECTION 18 BAR NOT APPLICABLE:
+2. The Sessions Court refused bail citing Section 18 SC/ST Act. This is per incuriam. The Supreme Court Constitution Bench in PRATHVI RAJ CHAUHAN v. UNION OF INDIA (2020) 4 SCC 727 held the Section 18 bar will NOT apply if no prima facie case is made out.
+
+3. FIR FILED 15 DAYS AFTER INCIDENT: Incident 10.01.2024, FIR 25.01.2024. The delay coincides exactly with an eviction notice served 02.01.2024 for 8 months' rent default.
+
+4. ONLY INTERESTED WITNESSES: Complainant and his brother — both with direct eviction motive. No independent witness. [Hitesh Verma v. State of Uttarakhand (2020) 10 SCC 710]
+
+5. CASTE-SPECIFIC ABUSE NOT ESTABLISHED: The FIR does not specify the exact words used — no caste reference pleaded.
+
+6. Applicant is a property owner, permanent resident, no criminal antecedents.
+
+PRAYER:
+Grant anticipatory bail with conditions: no contact with complainant, not entering disputed property, weekly reporting, surrendering passport.
+
+Date: ___________          Advocate for the Applicant
+Place: Bhopal`},
+{id:'d2b',icon:'📨',title:'Legal Notice to Complainant',sub:'False case — civil and criminal liability',
+body:`THROUGH REGISTERED POST WITH A.D.
+
+To, Shri Suresh Balmiki, [Address], Bhopal.
+
+Sub: Legal Notice for filing false FIR No.___/2024 against our Client Shri Ramesh Patel.
+
+1. You have been a tenant since ___, defaulting on rent for 8 months (Rs.___ due). My Client served eviction notice dated 02.01.2024.
+
+2. Within 15 days, you filed a false FIR dated 25.01.2024 alleging casteist abuse on 10.01.2024.
+
+3. THE FIR IS FALSE AND MOTIVATED — filed to pressurize withdrawal of the eviction notice and to avoid vacating the premises.
+
+4. FATAL INFIRMITIES: 15-day unexplained delay; only witness is your brother — an interested party; no independent witness despite alleged public incident; specific abusive words not even stated in the FIR.
+
+5. DEMAND: Within 15 days — withdraw the false FIR, vacate the property, pay arrears of Rs.___.
+
+6. CONSEQUENCE: Failure to comply will result in criminal complaint under BNS Section 221 for false information, civil suit for malicious prosecution and damages.
+
+Dated: ___________   Advocate for Ramesh Patel`}
+],
+},
+
+// 3: PROPERTY FRAUD
+{title:"State v. Anil Sharma — Property Fraud BNS 318",sev:"Medium",
+stage:"Bail Application · Sessions Court, Mumbai",type:"Chargesheet + Complaint",
+summ:"Accused, a property broker, allegedly sold same flat to two different buyers using forged sale deeds. Complainant paid Rs 45 lakhs but property registered to another person. Digital transactions available. Accused has two prior cheating cases pending. FIR under BNS 318, 319, 338.",
+rec:"For prosecution: strong case — digital money trail + forged documents + prior cases establish pattern. For defence: challenge forgery charge specifically, verify if accused was acting as agent vs principal, explore if it was civil dispute converted to criminal case.",
+alerts:[
+{type:"EVIDENCE",title:"DIGITAL MONEY TRAIL — STRONG PROSECUTION EVIDENCE",
+det:"Rs 45 lakhs transferred via RTGS to accused's account. Bank records, mobile banking screenshots, and registration documents are all available. Electronic evidence under BSA Section 63 if properly certified is admissible and strong.",
+act:"Prosecution: obtain certified copies of all bank records under Section 91 BNSS. Defence: challenge property of money — was it received as agent for landowner?",
+cite:"BSA Section 63 — electronic evidence admissibility"},
+{type:"PROCEDURAL",title:"PRIOR CASES — BAIL WILL BE DIFFICULT",
+det:"Two prior cheating cases pending. Courts treat pattern of fraud seriously. Bail in BNS 318/338 is bailable but prior cases make it practically difficult. Prosecution will argue flight risk and repeat offending.",
+act:"Defence: get bail conditions proactively — deposit title deeds of property owned, surrender passport, report weekly. Show prior cases are pending trial, not convictions.",
+cite:"Sanjay Chandra v. CBI (2011) SC — prior cases relevant but not determinative for bail"},
+{type:"CONSTITUTIONAL",title:"CIVIL DISPUTE OR CRIMINAL FRAUD?",
+det:"Defence should explore whether this is a contractual dispute converted to criminal case. If accused believed he had authority to sell, criminal intent (mens rea) may be absent. BNS 318 requires dishonest intention from the beginning.",
+act:"Check: Was there a power of attorney from actual owner? Was any portion of money remitted to owner? Was buyer informed of any dispute? These determine if it is civil breach or criminal fraud.",
+cite:"Indian Oil Corp v. NEPC India (2006) SC — civil dispute should not be converted to criminal case"}
+],
+sections:[
+{code:"BNS 318 / IPC 420",name:"Cheating",desc:"Dishonest inducement to deliver property. Rs 45 lakhs paid based on forged representations.",str:"Strong"},
+{code:"BNS 338 / IPC 467",name:"Forgery of Valuable Security",desc:"Sale deeds allegedly forged. If proven, non-bailable and serious.",str:"Medium"},
+{code:"BNS 319 / IPC 415",name:"Cheating Defined",desc:"Foundational provision — deception causing harm.",str:"Strong"},
+{code:"BNS 61 / IPC 120B",name:"Criminal Conspiracy",desc:"Prior cases suggest pattern — conspiracy charge possible.",str:"Medium"}
+],
+pros:[
+{t:"Digital Money Trail — Irrefutable Evidence",d:"Rs 45 lakhs in accused's bank account via RTGS. BSA Section 63 certified bank records are direct evidence. Accused cannot deny receiving money.",c:"Anvar P.V. v. P.K. Basheer (2014) SC — electronic evidence rules",s:"Strong"},
+{t:"Prior Pattern of Fraud",d:"Two prior cheating cases pending establishes systematic fraud pattern. Courts may consider pattern under BNS 61 (conspiracy). Bail should be refused to protect public.",c:"State v. Bhola (2012) HC — pattern of fraud relevant",s:"Strong"},
+{t:"Forged Sale Deeds",d:"Registration records show another buyer registered same property. Forensic document examination can prove forgery. Forged documents = BNS 338 which is non-bailable.",c:"BSA Section 45 — expert evidence admissibility",s:"Medium"}
+],
+def:[
+{t:"Agent Not Principal — No Mens Rea",d:"Accused was acting as agent for property owner. Money received was to be passed on. Dispute arose due to owner's default not accused's fraud. BNS 318 requires dishonest intention from the beginning — not present here.",c:"Hridaya Ranjan Prasad v. State of Bihar (2000) SC",s:"Medium"},
+{t:"Civil Dispute — Not Criminal",d:"Property disputes involving breach of contract are primarily civil matters. Filing FIR for what is a contractual dispute is an abuse of criminal process. Supreme Court has consistently held this.",c:"Indian Oil Corp v. NEPC India (2006) SC",s:"Medium"},
+{t:"Bail Available — BNS 318 is Bailable",d:"BNS 318 (cheating) is bailable. Accused entitled to bail as a matter of right. Prior cases are pending — not convictions. Cannot be denied bail on speculation of future offending.",c:"Sanjay Chandra v. CBI (2011) SC — bail is rule, jail is exception",s:"Strong"},
+{t:"Forgery Charge Requires Forensic Proof",d:"BNS 338 forgery requires expert forensic document examination. Without FSL report confirming forgery, the charge is not established. Challenge forensic process and chain of custody of documents.",c:"BSA Section 45 — expert opinion needed for forgery",s:"Medium"}
+],
+bail:{elig:true,type:"Regular",
+args:["BNS 318 is bailable — entitlement to bail","Prior cases are pending not convictions — cannot deny bail","Ready to deposit property documents as security","Ready to surrender passport and report weekly","All transactions are documented — no evidence tampering possible","Civil nature of dispute — no flight risk"],
+opp:["Two prior cheating cases pending — pattern of fraud","Rs 45 lakhs — serious financial crime","May abscond — has financial resources","May tamper with witnesses (other buyers may depose)"],
+rec:"BNS 318 is bailable so bail should be granted. Proactively offer: deposit original property documents, surrender passport, report to police station twice weekly, provide local surety. Distinguish prior cases — they are pending not decided. Address forgery charge separately."},
+cross:[
+{wit:"Complainant (Buyer)",qs:["Did you conduct any due diligence before paying Rs 45 lakhs?","Did you verify title documents independently with a lawyer?","Was accused present at the time of registration or was it done separately?","Have you filed a civil suit for recovery in addition to this FIR?","What exactly did accused represent to you about his authority to sell?"]},
+{wit:"Bank Manager / Records Custodian",qs:["From which account was Rs 45 lakhs transferred to accused?","Did accused transfer any amount from this to any other account?","Are there any other property-related transactions in accused's account?"]}
+],
+higher:[{court:"Bombay High Court",rem:"Bail Revision — Section 483 BNSS",grd:"BNS 318 is bailable. Sessions Court cannot refuse bail for bailable offence except under specific circumstances. Prior cases cannot be sole ground for refusal.",tl:"File if Sessions Court refuses bail"}],
+prec:[
+{c:"Sanjay Chandra v. CBI (2011)",ct:"Supreme Court",r:"Bail is the rule, jail the exception. Prior cases not convictions cannot determine bail.",s:"defence"},
+{c:"Indian Oil Corp v. NEPC India (2006)",ct:"Supreme Court",r:"Civil disputes should not be converted to criminal cases. Breach of contract ≠ cheating.",s:"defence"},
+{c:"Hridaya Ranjan Prasad v. State of Bihar (2000)",ct:"Supreme Court",r:"Mens rea — dishonest intention — must exist from beginning for cheating charge.",s:"defence"}
+],
+steps:["TODAY — Obtain all bank transaction records for prosecution","TODAY — File bail application with proactive conditions offered","THIS WEEK — Get FSL document examination for forgery charge","THIS WEEK — Investigate if accused had power of attorney from owner","BEFORE TRIAL — File application: is this civil dispute or criminal fraud?","BEFORE TRIAL — Compile all property transaction history of accused"],
+drafts:[
+{id:'d3a',icon:'📝',title:'Bail Application',sub:'BNS 318 is bailable — Sessions Court',
+body:`IN THE COURT OF THE SESSIONS JUDGE, MUMBAI
+APPLICATION FOR BAIL — BNS SECTION 318 IS A BAILABLE OFFENCE
+
+1. The Applicant is entitled to bail as of right since BNS 318 (Cheating) is bailable.
+2. Prior pending cases are not convictions and cannot be sole ground for refusal. [Sanjay Chandra v. CBI (2011) 13 SCC 520]
+3. Forgery charge under BNS 338 requires FSL examination — none obtained yet.
+4. All transactions traceable via RTGS — no risk of evidence disappearing.
+
+PRAYER: Release on bail with conditions — deposit title documents, surrender passport, report twice weekly.
+
+Date: ___________          Advocate for the Applicant`}
+],
+},
+
+// 4: POCSO
+{title:"State v. Rajan Mehta — POCSO Case",sev:"Critical",
+stage:"Bail Refused · Special Court, Delhi",type:"FIR + Medical Report",
+summ:"Accused, a private tutor aged 38, charged with sexual assault of a 14-year-old student under POCSO Section 7/8. Victim's statement recorded under Section 164 BNSS. Medical report shows injuries consistent with assault. Accused has been in custody 45 days. Bail has been refused twice. Defence is approaching HC.",
+rec:"POCSO cases have extremely high threshold for bail. Best strategy: challenge consistency of victim's statements, question medical report interpretation, raise Art. 21 for bail pending trial if trial will take years. DO NOT attack victim's character — Section 53A BSA prohibits this.",
+alerts:[
+{type:"CONSTITUTIONAL",title:"POCSO — BAIL THRESHOLD EXTREMELY HIGH",
+det:"POCSO Section 29 creates presumption of guilt once penetrative assault is established. Section 30 creates presumption of culpable mental state. These reverse burdens make bail very difficult. However POCSO does not absolutely bar bail — court must apply mind.",
+act:"Approach HC arguing: accused in custody 45 days, trial will take 2-3 years, Art. 21 requires bail pending trial. Cite SC rulings on POCSO bail.",
+cite:"Mrityunjay Kumar Singh v. State of Jharkhand (2021) SC — POCSO bail possible with conditions"},
+{type:"EVIDENCE",title:"SECTION 164 STATEMENT — CHECK FOR INCONSISTENCIES",
+det:"Victim's Section 164 statement recorded before Magistrate is key evidence. Any inconsistency with FIR statement or medical report can weaken prosecution. However — victim cannot be harassed in cross-examination. Section 53A BSA prohibits character evidence.",
+act:"Compare Section 164 statement word by word with FIR. Note any inconsistencies in dates, times, descriptions. Raise in cross-examination carefully and professionally.",
+cite:"BSA Section 53A — victim's character and past sexual history inadmissible"},
+{type:"PROCEDURAL",title:"MEDICAL REPORT — CHALLENGE INTERPRETATION",
+det:"Medical report shows 'injuries consistent with assault' — this phrase does not mean ONLY assault. Injuries could have other explanations. Challenge: who conducted examination? Was it a qualified forensic expert? What is the precise medical finding?",
+act:"Obtain original medical report. Apply for re-examination by senior forensic expert. Note: 'consistent with' is not 'caused by' — challenge this interpretation.",
+cite:"Madan Gopal Kakkad v. Naval Dubey (1992) SC — medical evidence must be specific"}
+],
+sections:[
+{code:"POCSO Section 7/8",name:"Sexual Assault",desc:"Touching private parts of child below 18 with sexual intent. Punishment 3-5 years. Non-bailable.",str:"Strong"},
+{code:"POCSO Section 29",name:"Presumption of Guilt",desc:"Court shall presume accused guilty once basic facts established. Reverse burden on accused.",str:"Strong"},
+{code:"POCSO Section 30",name:"Culpable Mental State",desc:"Court shall presume accused had required mental state. Second reverse burden.",str:"Medium"},
+{code:"BNS 75 / IPC 354",name:"Assault on Woman",desc:"Additionally charged under BNS.",str:"Medium"}
+],
+pros:[
+{t:"Victim's Section 164 Statement",d:"Statement recorded before Magistrate under Section 164 is highly reliable. Victim identified accused clearly. No reason for a 14-year-old to falsely implicate her tutor.",c:"State of Punjab v. Gurmeet Singh (1996) SC — child victim testimony reliable",s:"Strong"},
+{t:"Medical Report Corroboration",d:"Medical examination by government doctor shows injuries consistent with assault. Medical evidence corroborates victim's account.",c:"State of Rajasthan v. N.K. (2000) SC",s:"Strong"},
+{t:"POCSO — Double Presumption",d:"Section 29 presumes accused guilty. Section 30 presumes culpable mental state. Both burdens on accused to rebut beyond reasonable doubt.",c:"Ekalavya Barua v. State of Assam (2016) Gauhati HC",s:"Strong"}
+],
+def:[
+{t:"Bail Pending Long Trial — Article 21",d:"Accused in custody 45 days. POCSO trials in Delhi take 3-5 years typically. Prolonged pre-trial detention without completing trial violates Art. 21. SC has held that when trial will take very long, bail should be considered.",c:"Mrityunjay Kumar Singh v. State of Jharkhand (2021) SC",s:"Medium"},
+{t:"Challenge 'Consistent With' Medical Interpretation",d:"'Injuries consistent with assault' does not mean injuries were caused by assault. These injuries could have other explanations. Need independent senior forensic expert opinion. Report by government doctor alone is not conclusive.",c:"Madan Gopal Kakkad v. Naval Dubey (1992) SC",s:"Medium"},
+{t:"False Implication — Family Dispute",d:"Investigate: was there any dispute between accused and victim's family? Was payment for tutoring pending? Any prior complaint or grievance? False POCSO cases arising from disputes are documented.",c:"XYZ v. State of MP — SC noted false POCSO complaints exist and courts must guard against",s:"Weak"},
+{t:"Stringent Bail Conditions Available",d:"Even in POCSO cases SC has granted bail with conditions: no contact with victim, no travel to victim's area, surrender passport, report to police. These conditions adequately protect victim.",c:"Mrityunjay Kumar Singh v. State of Jharkhand (2021) SC",s:"Medium"}
+],
+bail:{elig:false,type:"Regular",
+args:["Art. 21 — trial will take 3-5 years, prolonged detention unjust","Medical report says 'consistent with' not 'caused by'","Accused has no prior criminal record","Ready to accept all conditions — no contact, surrender passport","Bail with conditions adequately protects victim"],
+opp:["POCSO Section 29/30 — double presumption of guilt","Serious offence against a 14-year-old","Victim's safety — accused may approach victim or family","Medical report corroborates victim's account","Section 164 statement strong"],
+rec:"POCSO bail is very difficult but not impossible. Approach HC with: (1) Art. 21 — prolonged detention, (2) trial timeline — 3-5 years. DO NOT attack victim character — it is prohibited under BSA 53A and will destroy your case with the judge. Offer maximum conditions. Be realistic — even HC may refuse."},
+cross:[
+{wit:"Victim (VERY CAREFULLY — through advocate, no aggressive questioning)",qs:["[Note: All questions through written submission to court — no direct aggressive questioning]","Cross-examination must be respectful, brief, and only on specific inconsistencies","Compare Section 164 statement with FIR — note any difference in dates or descriptions","Do not ask about victim's character or past — BSA Section 53A absolutely prohibits this"]},
+{wit:"Medical Officer",qs:["What exact injuries were found — describe precisely?","What does 'consistent with' mean — could other causes produce same injuries?","Were you present for the entire examination or only signing a report?","What is your qualification in forensic medicine specifically?"]}
+],
+higher:[
+{court:"Delhi High Court",rem:"Bail Application — Section 483 BNSS",grd:"Art. 21 — prolonged detention when trial will take 3-5 years. Cite Mrityunjay Kumar Singh (2021) SC. Offer maximum conditions. HC may grant.",tl:"File immediately — currently refused twice by Special Court"},
+{court:"Supreme Court",rem:"SLP — Article 136",grd:"If HC also refuses, approach SC with pure Art. 21 argument — 3-5 year trial duration for accused without conviction.",tl:"Within 30 days of HC order"}
+],
+prec:[
+{c:"Mrityunjay Kumar Singh v. State of Jharkhand (2021)",ct:"Supreme Court",r:"POCSO bail possible when trial will take very long time. Art. 21 considerations apply even in POCSO.",s:"defence"},
+{c:"State of Punjab v. Gurmeet Singh (1996)",ct:"Supreme Court",r:"Child victim testimony can be basis for conviction without corroboration if reliable.",s:"prosecution"},
+{c:"Ekalavya Barua v. State of Assam (2016)",ct:"Gauhati High Court",r:"POCSO presumptions under Section 29/30 are strong and accused must rebut them.",s:"prosecution"}
+],
+steps:["IMMEDIATELY — Approach Delhi HC for bail on Art. 21 grounds","TODAY — Obtain full copy of victim's Section 164 statement for comparison with FIR","TODAY — Obtain complete original medical report, not summary","THIS WEEK — Apply for independent forensic expert examination","THIS WEEK — Investigate any prior dispute between accused and victim's family","BEFORE TRIAL — File written submissions on BSA Section 53A — victim's character not relevant","REMEMBER — Never attack victim's character — it will destroy your case"],
+drafts:[
+{id:'d4a',icon:'📝',title:'HC Bail Application',sub:'Article 21 grounds — Delhi High Court',
+body:`IN THE HIGH COURT OF DELHI
+APPLICATION FOR BAIL — ARTICLE 21 GROUNDS
+
+1. Accused in custody — trial expected to take 3-5 years. Prolonged pre-trial detention without conviction violates Article 21. [Mrityunjay Kumar Singh v. State of Jharkhand (2021) 14 SCC 153]
+2. Medical report states injuries "consistent with assault" — not conclusively "caused by" assault.
+3. Applicant does NOT seek to question victim's character, in compliance with BSA Section 53A.
+4. Willing to accept maximum conditions: no contact with victim or family, surrender passport, daily reporting.
+
+PRAYER: Grant bail with strictest conditions this Court deems fit.
+
+Date: ___________          Advocate for the Applicant`}
+],
+}
+];
+
+// ═══════════════════════════════════════════════════
+// UI
+// ═══════════════════════════════════════════════════
+const TABS=[
+{id:'al',l:'🚨 Alerts',k:'alerts'},
+{id:'sc',l:'⚖️ Sections',k:'sections'},
+{id:'pr',l:'⚔️ Prosecution',k:'pros'},
+{id:'df',l:'🛡️ Defence',k:'def'},
+{id:'ba',l:'🔓 Bail',k:'bail'},
+{id:'cx',l:'❓ Cross-Exam',k:'cross'},
+{id:'hc',l:'🏛️ Higher Courts',k:'higher'},
+{id:'pc',l:'📚 Precedents',k:'prec'},
+{id:'st',l:'📋 Next Steps',k:'steps'},
+{id:'dr',l:'✍️ Draft',k:'drafts'}
+];
+const SEV={Critical:['#f05454','rgba(240,84,84,.12)'],High:['#fbbf24','rgba(251,191,36,.12)'],Medium:['#60a5fa','rgba(96,165,250,.12)'],Low:['#34d399','rgba(52,211,153,.12)']};
+const AT={BAIL:['#34d399','🔓'],PROCEDURAL:['#fbbf24','⚠️'],CONSTITUTIONAL:['#f05454','🏛️'],EVIDENCE:['#60a5fa','🔍']};
+const SC2={Strong:'#34d399',Medium:'#fbbf24',Weak:'#f05454'};
+const SD={prosecution:'#60a5fa',defence:'#a78bfa',neutral:'#3d5070'};
+const LMSGS=['Scanning document…','Extracting text via OCR…','Identifying legal sections…','Checking 15 procedural traps…','Mapping IPC → BNS 2023…','Checking constitutional angles…','Building prosecution arguments…','Building defence arguments…','Generating bail analysis…','Preparing cross-examination questions…','Calculating HC / SC options…','Finalising Senior Advocate strategy…'];
+
+let curR=null,curTab='al';
+
+// SPLASH
+window.addEventListener('load',()=>{
+  setTimeout(()=>{
+    document.getElementById('splash').classList.add('out');
+    setTimeout(()=>{
+      document.getElementById('splash').style.display='none';
+      document.getElementById('app').style.display='flex';
+    },600);
+  },2500);
+});
+
+function goPage(p){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.nb').forEach(x=>x.classList.remove('on'));
+  document.getElementById('pg-'+p).classList.add('on');
+  document.getElementById('nb-'+p).classList.add('on');
+}
+
+// FILE SCAN
+function handleFile(inp){
+  if(!inp.files||!inp.files[0])return;
+  const f=inp.files[0];
+  document.getElementById('ficon').textContent=f.type.includes('pdf')?'📄':'📷';
+  document.getElementById('fname').textContent=f.name;
+  document.getElementById('fsize').textContent=fmtSz(f.size);
+  document.getElementById('fprev').classList.add('show');
+  document.getElementById('scanArea').classList.add('has');
+  runOCR();
+}
+function fmtSz(b){return b<1024?b+' B':b<1048576?(b/1024).toFixed(1)+' KB':(b/1048576).toFixed(1)+' MB'}
+function clearFile(){
+  document.getElementById('fprev').classList.remove('show');
+  document.getElementById('scanArea').classList.remove('has');
+  document.getElementById('ocrBox').classList.remove('show');
+  document.getElementById('tprev').classList.remove('show');
+  document.getElementById('scanbtn').classList.remove('show');
+  document.getElementById('fi').value='';
+  document.getElementById('ofill').style.width='0';
+  ['os1','os2','os3','os4','os5'].forEach(id=>document.getElementById(id).className='ocr-row wait');
+}
+function runOCR(){
+  const box=document.getElementById('ocrBox');
+  box.classList.add('show');
+  document.getElementById('tprev').classList.remove('show');
+  document.getElementById('scanbtn').classList.remove('show');
+  const steps=[{id:'os1',p:20,d:700},{id:'os2',p:45,d:1300},{id:'os3',p:65,d:900},{id:'os4',p:85,d:1100},{id:'os5',p:100,d:700}];
+  let t=0;
+  steps.forEach((s,i)=>{
+    t+=s.d;
+    setTimeout(()=>{
+      for(let j=0;j<i;j++)document.getElementById(steps[j].id).className='ocr-row done';
+      document.getElementById(s.id).className='ocr-row act';
+      document.getElementById('ofill').style.width=s.p+'%';
+      if(i===steps.length-1){
+        setTimeout(()=>{
+          document.getElementById(s.id).className='ocr-row done';
+          const tp=document.getElementById('tprev');
+          tp.textContent='📄 Extracted Text Preview:\n\nFIR No. 234/2024\nPolice Station: Connaught Place, New Delhi\nDate: 15/03/2024\nComplainant: Sunita Devi, Age: 55\nAccused: Ramesh Kumar, Age: 28\n\nFacts: On 15.03.2024 at approx. 18:30 hrs near Gate No. 3, Connaught Place, the accused forcibly snatched a gold chain from the complainant. When she resisted, accused pushed her to ground causing wrist fracture. Witnesses: Ajay Singh and Priya Sharma were present at spot...';
+          tp.classList.add('show');
+          document.getElementById('scanbtn').classList.add('show');
+        },600);
+      }
+    },t);
+  });
+}
+function analyseScanned(){runCaseWithDelay(CASES[0],true)}
+
+function runCase(idx){runCaseWithDelay(CASES[idx],false)}
+
+function runCaseWithDelay(data,fromScan){
+  goPage('results');
+  let mi=0;
+  document.getElementById('resContent').innerHTML=`<div class="loading si"><div class="spinner"></div><div class="lmsg" id="lm">${LMSGS[0]}</div><div style="font-size:11px;color:var(--t3);margin-top:4px">${fromScan?'Reading your document…':'Analysing case…'}</div><div class="lbar"><div class="lfill"></div></div></div>`;
+  const iv=setInterval(()=>{mi=(mi+1)%LMSGS.length;const e=document.getElementById('lm');if(e)e.textContent=LMSGS[mi];},1200);
+  setTimeout(()=>{
+    clearInterval(iv);
+    curR=data;curTab='al';curDraftId=null;
+    document.getElementById('rbdg').style.display='block';
+    renderRes(data,fromScan);
+  },fromScan?4500:3200);
+}
+
+function renderRes(r,fromScan){
+  const sv=SEV[r.sev]||SEV.Medium;
+  const al=r.alerts?.length||0;
+  const dn=r.drafts?.length||0;
+  const thtml=TABS.filter(t=>{
+    if(t.k==='bail')return!!r.bail;
+    if(t.k==='steps')return r.steps?.length>0;
+    if(t.k==='drafts')return r.drafts?.length>0;
+    return r[t.k]?.length>0;
+  }).map(t=>`<button class="tab${t.id===curTab?' on':''}" onclick="swTab('${t.id}')">${t.l}${t.id==='al'&&al>0?`<span class="tcnt">${al}</span>`:''}${t.id==='dr'&&dn>0?`<span class="tcnt" style="background:rgba(45,212,191,.2);color:#2dd4bf">${dn}</span>`:''}</button>`).join('');
+
+  document.getElementById('resContent').innerHTML=`<div class="si">
+<div class="rhead">
+  <div class="src-bdg">${fromScan?'📷 Scanned Document':'🎯 Demo Case'} · ${r.type}</div>
+  <div class="rtitle">${r.title}</div>
+  <div class="rsumm">${r.summ}</div>
+  <div class="badges">
+    <span class="bdg" style="color:${sv[0]};background:${sv[1]};border-color:${sv[0]}44">${r.sev} Severity</span>
+    <span class="bdg" style="color:#60a5fa;background:#60a5fa22;border-color:#60a5fa44">${r.stage}</span>
+    ${al>0?`<span class="bdg" style="color:#f05454;background:#f0545422;border-color:#f0545444">${al} Alert${al>1?'s':''}</span>`:''}
+    ${dn>0?`<span class="bdg" style="color:#2dd4bf;background:rgba(45,212,191,.12);border-color:rgba(45,212,191,.3)">${dn} Drafts Ready</span>`:''}
+  </div>
+  ${r.rec?`<div class="recbox"><div class="reclbl">Senior Advocate's Strategic View</div><div class="rectxt">${r.rec}</div></div>`:''}
+</div>
+<div class="tabrow" id="tabrow">${thtml}</div>
+<div id="tc"></div>
+</div>`;
+  renderTab(curTab,r);
+}
+
+function swTab(id){
+  curTab=id;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.getAttribute('onclick')===`swTab('${id}')`));
+  renderTab(id,curR);
+}
+
+function renderTab(id,r){
+  const el=document.getElementById('tc');
+  if(!el||!r)return;
+  let h='';
+
+  if(id==='al'){
+    h=(r.alerts||[]).map(a=>{
+      const[ac,ai]=AT[a.type]||AT.PROCEDURAL;
+      return`<div class="alcard" style="border-left-color:${ac}">
+<div class="altype" style="color:${ac}">${ai} ${a.type}</div>
+<div class="altitle" style="color:${ac}">${a.title}</div>
+<div class="aldet">${a.det}</div>
+<div class="alact"><div class="alactlbl">IMMEDIATE ACTION</div>${a.act}</div>
+${a.cite?`<div class="alcite">📌 ${a.cite}</div>`:''}
+</div>`;}).join('')||emp();
+  }
+  else if(id==='sc'){
+    h=(r.sections||[]).map(s=>`<div class="scard">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px">
+<div class="scode">${s.code}</div>
+<div style="display:flex;align-items:center;gap:4px;font-size:11px;color:${SC2[s.str]||'#3d5070'};font-family:monospace">
+<div style="width:7px;height:7px;border-radius:50%;background:${SC2[s.str]||'#3d5070'}"></div>${s.str}</div>
+</div>
+<div class="sname">${s.name}</div>
+<div class="sdesc">${s.desc}</div>
+</div>`).join('');
+  }
+  else if(id==='pr'||id==='df'){
+    const ar=id==='pr'?r.pros:r.def;
+    const col=id==='pr'?'#60a5fa':'#a78bfa';
+    h=(ar||[]).map(a=>`<div class="argcard" style="border-left-color:${col}">
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:7px">
+<div class="argt" style="color:${col}">${a.t}</div>
+<div style="display:flex;align-items:center;gap:4px;flex-shrink:0;font-size:11px;color:${SC2[a.s]||'#3d5070'};font-family:monospace">
+<div style="width:7px;height:7px;border-radius:50%;background:${SC2[a.s]||'#3d5070'}"></div>${a.s}</div>
+</div>
+<div class="argd">${a.d}</div>
+${a.c?`<div class="argc">📌 ${a.c}</div>`:''}
+</div>`).join('');
+  }
+  else if(id==='ba'&&r.bail){
+    const b=r.bail,bc=b.elig?'#34d399':'#f05454';
+    h=`<div class="bcard">
+<div class="brow"><div style="font-size:34px">${b.elig?'🔓':'🔒'}</div>
+<div><div style="font-size:15px;font-weight:700;color:${bc};margin-bottom:4px">${b.elig?'Bail Appears Obtainable':'Bail Will Be Difficult'}</div>
+<span class="bdg" style="color:#60a5fa;background:#60a5fa22;border-color:#60a5fa44">${b.type} Bail</span></div></div>
+<div class="brec"><div class="breclbl">STRATEGY</div><div style="font-size:12px;color:var(--t2);line-height:1.7">${b.rec}</div></div>
+<div class="bgrid">
+<div><div class="bct" style="color:#34d399">FOR BAIL</div>${(b.args||[]).map(a=>`<div class="bi"><span style="color:#34d399;flex-shrink:0">✓</span>${a}</div>`).join('')}</div>
+<div><div class="bct" style="color:#f05454">OPPOSITION</div>${(b.opp||[]).map(a=>`<div class="bi"><span style="color:#f05454;flex-shrink:0">✗</span>${a}</div>`).join('')}</div>
+</div></div>`;
+  }
+  else if(id==='cx'){
+    h=(r.cross||[]).map(w=>`<div class="card"><div class="cwit">❓ ${w.wit}</div>
+${(w.qs||[]).map((q,i)=>`<div class="cq"><span class="cqn">Q${i+1}.</span>${q}</div>`).join('')}</div>`).join('');
+  }
+  else if(id==='hc'){
+    h=(r.higher||[]).map(hc=>`<div class="hccard">
+<div class="hcc">🏛️ ${hc.court}</div>
+<div class="hcr">${hc.rem}</div>
+<div class="hcgl">GROUNDS</div><div class="hcg">${hc.grd}</div>
+${hc.tl?`<div class="hct">⏱ ${hc.tl}</div>`:''}
+</div>`).join('');
+  }
+  else if(id==='pc'){
+    h=(r.prec||[]).map(p=>`<div class="pcard">
+<div class="pbar" style="background:${SD[p.s]||SD.neutral}"></div>
+<div style="flex:1">
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:3px">
+<div class="pc">${p.c}</div>
+<span class="bdg" style="color:${SD[p.s]};background:${SD[p.s]}22;border-color:${SD[p.s]}44;white-space:nowrap">${p.s}</span>
+</div>
+<div class="pct">${p.ct}</div>
+<div class="pr">${p.r}</div>
+</div></div>`).join('');
+  }
+  else if(id==='st'){
+    h=`<div class="card"><div class="sec-t">📋 Action Plan</div>`+
+    (r.steps||[]).map((s,i)=>`<div class="strow"><div class="stnum">${i+1}</div><div class="sttxt">${s}</div></div>`).join('')+'</div>';
+  }
+  else if(id==='dr'){
+    h=renderDraftTab(r);
+  }
+
+  el.innerHTML=`<div class="si">${h||emp()}</div>`;
+}
+
+let curDraftId=null;
+function renderDraftTab(r){
+  if(curDraftId){
+    const d=(r.drafts||[]).find(x=>x.id===curDraftId);
+    if(d) return renderDraftView(r,d);
+  }
+  if(!r.drafts||!r.drafts.length) return emp();
+  let h=`<div class="disc">⚠️ AI-generated draft templates. Always review, verify facts, and customise before filing. Not a substitute for professional legal advice.</div>
+  <div class="sec-t" style="margin-bottom:10px">✍️ SELECT DOCUMENT TO DRAFT</div>`;
+  r.drafts.forEach(d=>{
+    h+=`<div class="dopt" onclick="openDraft('${d.id}')">
+    <div class="doi">${d.icon}</div>
+    <div class="dtxt"><div class="dttl">${d.title}</div><div class="dsub">${d.sub}</div></div>
+    <div class="darr">›</div></div>`;
+  });
+  return h;
+}
+function openDraft(id){curDraftId=id;renderTab('dr',curR);}
+function backToDrafts(){curDraftId=null;renderTab('dr',curR);}
+function renderDraftView(r,d){
+  const words=d.body.split(/\s+/).length;
+  return `<div class="backbtn" onclick="backToDrafts()">← Back to Drafts</div>
+  <div class="dview">
+    <div class="dhdr"><div class="dhtitle">${d.icon} ${d.title}</div>
+    <button class="copybtn" onclick="copyDraft('${d.id}')">📋 Copy</button></div>
+    <div class="dbody" id="draftbody">${d.body}</div>
+    <div class="dfoot"><span>~${words} words · Court-ready format</span><span>Fill [blank] fields before filing</span></div>
+  </div>
+  <div class="disc">Fill all [blank] and [Address] fields with actual case details. Verify all citations before filing.</div>`;
+}
+function copyDraft(id){
+  const d=(curR.drafts||[]).find(x=>x.id===id);
+  if(!d)return;
+  const txt=d.body;
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(showCopyToast).catch(()=>fallbackCopy(txt));
+  } else { fallbackCopy(txt); }
+}
+function fallbackCopy(txt){
+  const ta=document.createElement('textarea');
+  ta.value=txt;document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy');showCopyToast();}catch(e){}
+  document.body.removeChild(ta);
+}
+function showCopyToast(){
+  const t=document.getElementById('copytoast');
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2000);
+}
+
+function emp(){return'<div class="empty"><div class="empi">📋</div><div class="empt">No data</div></div>'}
+
+</script>
+</body>
+</html>
